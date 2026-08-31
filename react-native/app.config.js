@@ -35,6 +35,11 @@ export default {
     web: {
       favicon: './assets/icon.png',
     },
+    extra: {
+      eas: {
+        projectId: 'cf5bbe68-00a7-457f-8a3b-1b5f0d538f41',
+      },
+    },
     plugins: [
       'expo-font',
       'expo-dev-client',
