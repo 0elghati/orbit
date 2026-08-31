@@ -3,7 +3,7 @@
  * Used by router and Sidebar; each item may have requiredPolicy for permission checks.
  */
 import type { LucideIcon } from 'lucide-react'
-import { Home, Users, ShieldCheck, Orbit as OrbitIcon } from 'lucide-react'
+import { Home, Users, ShieldCheck, Orbit as OrbitIcon, ListChecks } from 'lucide-react'
 import { getAdminConsoleUrl } from '@/lib/runtimeConfig'
 
 export interface RouteConfigItem {
@@ -36,6 +36,13 @@ export const routeConfig: RouteConfigItem[] = [
     nameKey: 'Orbit::Menu:LifeAreas',
     icon: OrbitIcon,
     order: 2,
+    requiresAuth: true,
+  },
+  {
+    path: '/habits',
+    nameKey: 'Orbit::Menu:Habits',
+    icon: ListChecks,
+    order: 3,
     requiresAuth: true,
   },
   {

@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Volo.Abp.AuditLogging.EntityFrameworkCore;
 using Orbit.AppUsers;
 using Orbit.LifeAreas;
+using Orbit.Habits;
 using Volo.Abp.BackgroundJobs.EntityFrameworkCore;
 using Volo.Abp.BlobStoring.Database.EntityFrameworkCore;
 using Volo.Abp.Data;
@@ -36,6 +37,8 @@ public class OrbitDbContext :
 
     public DbSet<AppUser> AppUsers { get; set; }
     public DbSet<LifeArea> LifeAreas { get; set; }
+    public DbSet<Habit> Habits { get; set; }
+    public DbSet<HabitVersion> HabitVersions { get; set; }
 
     #region Entities from the modules
 
@@ -115,6 +118,25 @@ public class OrbitDbContext :
             b.Property(x => x.NormalizedName).IsRequired().HasMaxLength(LifeAreaConsts.MaxNameLength);
             b.HasIndex(x => new { x.ScopeId, x.OwnerId, x.NormalizedName }).IsUnique();
             b.HasIndex(x => new { x.ScopeId, x.OwnerId, x.IsArchived, x.DisplayOrder });
+        });
+
+        builder.Entity<Habit>(b =>
+        {
+            b.ToTable(OrbitConsts.DbTablePrefix + "Habits", OrbitConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.Name).IsRequired().HasMaxLength(HabitConsts.MaxNameLength);
+            b.HasIndex(x => new { x.TenantId, x.OwnerId, x.IsArchived });
+            b.HasOne<LifeArea>().WithMany().HasForeignKey(x => x.LifeAreaId).OnDelete(DeleteBehavior.Restrict);
+            b.HasMany(x => x.Versions).WithOne().HasForeignKey(x => x.HabitId).OnDelete(DeleteBehavior.Cascade);
+            b.Navigation(x => x.Versions).UsePropertyAccessMode(PropertyAccessMode.Field);
+        });
+
+        builder.Entity<HabitVersion>(b =>
+        {
+            b.ToTable(OrbitConsts.DbTablePrefix + "HabitVersions", OrbitConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.Title).IsRequired().HasMaxLength(HabitConsts.MaxVersionTitleLength);
+            b.HasIndex(x => new { x.HabitId, x.Mode }).IsUnique();
         });
 
         //builder.Entity<YourEntity>(b =>

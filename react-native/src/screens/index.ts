@@ -8,3 +8,4 @@ export { default as ResetPasswordScreen } from './ResetPassword/ResetPasswordScr
 export { default as ProfilePictureScreen } from './ProfilePicture/ProfilePictureScreen';
 export { default as SettingsScreen } from './Settings/SettingsScreen';
 export { default as LifeAreasScreen } from './LifeAreas/LifeAreasScreen';
+export { default as HabitsScreen } from './Habits/HabitsScreen';

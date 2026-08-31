@@ -1,6 +1,7 @@
 {
   "::AppName": "Orbit",
   "Orbit::Menu:LifeAreas": "Life areas",
+  "Orbit::Menu:Habits": "Habits",
   "::ChoosePhoto": "Choose Photo",
   "::Dark": "Dark",
   "::Date": "Date",

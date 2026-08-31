@@ -9,6 +9,7 @@ import HomeStackNavigator from './HomeNavigator';
 import SettingsStackNavigator from './SettingsNavigator';
 import AccountStackNavigator from './AccountNavigator';
 import LifeAreasStackNavigator from './LifeAreasNavigator';
+import HabitsStackNavigator from './HabitsNavigator';
 
 const Tab = createBottomTabNavigator();
 
@@ -51,6 +52,15 @@ export default function BottomTabNavigator() {
           title: 'Life areas',
           tabBarIcon: ({ focused, color, size }) => (
             <Ionicons name={focused ? 'planet' : 'planet-outline'} size={size} color={color} />
+          ), }}
+      />
+      <Tab.Screen
+        name="HabitsTab"
+        component={HabitsStackNavigator}
+        options={{
+          title: 'Habits',
+          tabBarIcon: ({ focused, color, size }) => (
+            <Ionicons name={focused ? 'checkbox' : 'checkbox-outline'} size={size} color={color} />
           ), }}
       />
       <Tab.Screen

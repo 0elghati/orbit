@@ -44,5 +44,10 @@
     "Orbit:LifeAreas:NameAlreadyExists": "A life area named '{Name}' already exists.",
     "Orbit:LifeAreas:ImportanceOutOfRange": "Importance must be between 1 and 5.",
     "Orbit:LifeAreas:DisplayOrderOutOfRange": "Display order cannot be negative."
+    ,
+    "Orbit:Habits:LifeAreaUnavailable": "Choose one of your active life areas.",
+    "Orbit:Habits:WeekdayMaskInvalid": "Choose at least one weekday.",
+    "Orbit:Habits:VersionTargetInvalid": "Version minutes must be between 1 and 1440.",
+    "Orbit:Habits:VersionOrderInvalid": "Full minutes must be at least Minimum minutes, and Minimum must be at least Restart."
   }
 }

@@ -53,6 +53,7 @@ public class OrbitEntityFrameworkCoreModule : AbpModule
                 /* Remove "includeAllEntities: true" to create
                  * default repositories only for aggregate roots */
             options.AddDefaultRepositories();
+            options.AddRepository<Habits.Habit, Habits.HabitRepository>();
         });
 
         if (AbpStudioAnalyzeHelper.IsInAnalyzeMode)
