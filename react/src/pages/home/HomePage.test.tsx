@@ -42,28 +42,48 @@ describe('HomePage', () => {
     vi.mocked(auth.useAuth).mockReturnValue({ isAuthenticated: true } as ReturnType<typeof auth.useAuth>)
     render(<HomePage />)
     expect(await screen.findByText('Morning walk')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /Complete Full/ })).toBeInTheDocument()
-    expect(screen.getByText(/Restart is reserved/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Mark done/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Smaller option/ })).toBeInTheDocument()
+    expect(screen.queryByText(/Restart/)).not.toBeInTheDocument()
   })
 
   it('records a selected version and replaces actions with completion evidence', async () => {
     vi.mocked(auth.useAuth).mockReturnValue({ isAuthenticated: true } as ReturnType<typeof auth.useAuth>)
     render(<HomePage />)
 
-    fireEvent.click(await screen.findByRole('button', { name: /Complete Full/ }))
+    fireEvent.click(await screen.findByRole('button', { name: /Mark done/ }))
 
     await waitFor(() => expect(todayApi.completeOccurrence).toHaveBeenCalledWith(
       'occurrence',
       expect.objectContaining({ habitVersionId: 'full', timeZoneId: 'UTC' }),
     ))
-    expect(await screen.findByText('Done with Full')).toBeInTheDocument()
+    expect(await screen.findByText('Done for today')).toBeInTheDocument()
     expect(screen.getByText(/Walk 30 minutes/)).toBeInTheDocument()
   })
 
   it('explains the product and offers sign in to a guest', () => {
     vi.mocked(auth.useAuth).mockReturnValue({ isAuthenticated: false, navigateToLogin: vi.fn() } as unknown as ReturnType<typeof auth.useAuth>)
     render(<HomePage />)
-    expect(screen.getByText(/Build rhythm without demanding perfection/)).toBeInTheDocument()
+    expect(screen.getByText(/Build habits that fit real life/)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /sign in/i })).toBeInTheDocument()
+  })
+
+  it('keeps a basic habit to one ordinary action', async () => {
+    vi.mocked(auth.useAuth).mockReturnValue({ isAuthenticated: true } as ReturnType<typeof auth.useAuth>)
+    vi.mocked(todayApi.getToday).mockResolvedValue({
+      localDate: '2026-08-31',
+      timeZoneId: 'UTC',
+      items: [{
+        id: 'occurrence', habitId: 'habit', lifeAreaId: 'health', habitName: 'Morning walk', lifeAreaName: 'Health',
+        localDate: '2026-08-31', timeZoneId: 'UTC', plannedLocalTime: '07:30:00', status: 1, completion: null,
+        versions: [{ id: 'full', mode: 1, title: 'Walk 30 minutes', targetMinutes: 30 }],
+      }],
+    })
+
+    render(<HomePage />)
+
+    expect(await screen.findByRole('button', { name: /Mark done/ })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Smaller option/ })).not.toBeInTheDocument()
+    expect(screen.queryByText(/Restart/)).not.toBeInTheDocument()
   })
 })

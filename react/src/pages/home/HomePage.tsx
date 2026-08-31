@@ -67,9 +67,9 @@ export function HomePage() {
     return (
       <div className="mx-auto max-w-2xl py-12 text-center">
         <p className="text-sm font-medium uppercase tracking-[0.2em] text-muted-foreground">Orbit</p>
-        <h1 className="mt-3 text-4xl font-bold tracking-tight">Build rhythm without demanding perfection.</h1>
+        <h1 className="mt-3 text-4xl font-bold tracking-tight">Build habits that fit real life.</h1>
         <p className="mx-auto mt-4 max-w-xl text-lg text-muted-foreground">
-          Plan the full version, keep a minimum for hard days, and make restarting an intentional win.
+          Plan your week, know what matters today, and strengthen your rhythm without turning a missed day into debt.
         </p>
         <Button className="mt-7" onClick={navigateToLogin}>Sign in</Button>
       </div>
@@ -81,7 +81,7 @@ export function HomePage() {
       <div>
         <p className="text-sm text-muted-foreground">{today?.localDate ?? 'Today'}</p>
         <h1 className="text-3xl font-bold tracking-tight">Today</h1>
-        <p className="mt-1 text-muted-foreground">Choose the version that fits the day you actually have.</p>
+        <p className="mt-1 text-muted-foreground">One clear next action, with a smaller option only when you need it.</p>
       </div>
 
       {error ? <Card><CardContent className="pt-6 text-destructive">{error}</CardContent></Card> : null}
@@ -101,7 +101,7 @@ export function HomePage() {
             <CardContent>
               {item.status === 2 && item.completion ? (
                 <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-4">
-                  <p className="font-semibold text-emerald-700 dark:text-emerald-300">Done with {['', 'Full', 'Minimum', 'Restart'][item.completion.versionMode]}</p>
+                  <p className="font-semibold text-emerald-700 dark:text-emerald-300">{completionLabel(item.completion.versionMode)}</p>
                   <p className="mt-1 text-sm text-muted-foreground">{item.completion.versionTitle} · {item.completion.targetMinutes} min</p>
                 </div>
               ) : (
@@ -136,25 +136,35 @@ function TodayActions({
 }) {
   const full = item.versions.find(version => version.mode === 1)
   const minimum = item.versions.find(version => version.mode === 2)
-  const restart = item.versions.find(version => version.mode === 3)
 
   return (
     <div className="space-y-3">
+      {full ? (
+        <div>
+          <p className="font-medium">{full.title}</p>
+          <p className="text-sm text-muted-foreground">Your planned action for today.</p>
+        </div>
+      ) : null}
       <div className="grid gap-3 sm:grid-cols-2">
         {full ? (
           <Button disabled={disabled} onClick={() => void onComplete(item, full)}>
-            {pending ? 'Recording…' : `Complete Full · ${full.targetMinutes} min`}
+            {pending ? 'Recording…' : `Mark done · ${full.targetMinutes} min`}
           </Button>
         ) : null}
         {minimum ? (
           <Button variant="outline" disabled={disabled} onClick={() => void onComplete(item, minimum)}>
-            Do Minimum · {minimum.targetMinutes} min
+            Smaller option · {minimum.targetMinutes} min
           </Button>
         ) : null}
       </div>
-      {minimum ? <p className="text-sm text-muted-foreground">Minimum is a complete, valid win: {minimum.title}</p> : null}
-      {restart ? <p className="text-xs text-muted-foreground">Restart is reserved for returning after disruption: {restart.title}</p> : null}
+      {minimum ? <p className="text-sm text-muted-foreground">Short on time or energy? {minimum.title} still counts.</p> : null}
       {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
     </div>
   )
+}
+
+function completionLabel(versionMode: number) {
+  if (versionMode === 2) return 'Smaller option completed'
+  if (versionMode === 3) return 'Recovery completed'
+  return 'Done for today'
 }
