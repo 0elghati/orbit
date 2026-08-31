@@ -109,6 +109,7 @@ public class TodayAppService : OrbitAppService, ITodayAppService
                 TimeZoneId = occurrence.TimeZoneId,
                 PlannedLocalTime = occurrence.PlannedLocalTime,
                 PlannedAtUtc = occurrence.PlannedAtUtc,
+                Source = occurrence.Source,
                 Status = occurrence.Status,
                 Completion = MapCompletion(occurrence),
                 Versions = habit.Versions.OrderBy(x => x.Mode).Select(x => new HabitVersionDto

@@ -17,6 +17,7 @@ public class HabitOccurrence : FullAuditedAggregateRoot<Guid>, IMultiTenant
     public string TimeZoneId { get; private set; } = null!;
     public TimeOnly? PlannedLocalTime { get; private set; }
     public DateTime? PlannedAtUtc { get; private set; }
+    public HabitOccurrenceSource Source { get; private set; }
     public HabitOccurrenceStatus Status { get; private set; }
     public Guid? CompletedHabitVersionId { get; private set; }
     public HabitVersionMode? CompletedVersionMode { get; private set; }
@@ -40,7 +41,8 @@ public class HabitOccurrence : FullAuditedAggregateRoot<Guid>, IMultiTenant
         DateOnly localDate,
         string timeZoneId,
         TimeOnly? plannedLocalTime,
-        DateTime? plannedAtUtc)
+        DateTime? plannedAtUtc,
+        HabitOccurrenceSource source = HabitOccurrenceSource.RecurringSchedule)
         : base(id)
     {
         TenantId = tenantId;
@@ -53,6 +55,7 @@ public class HabitOccurrence : FullAuditedAggregateRoot<Guid>, IMultiTenant
             timeZoneId, nameof(timeZoneId), HabitOccurrenceConsts.MaxTimeZoneIdLength);
         PlannedLocalTime = plannedLocalTime;
         PlannedAtUtc = plannedAtUtc;
+        Source = source;
         Status = HabitOccurrenceStatus.Scheduled;
     }
 

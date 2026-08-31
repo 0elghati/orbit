@@ -93,6 +93,31 @@ public abstract class FirstOrbitAppServiceTests<TStartupModule> : OrbitApplicati
         ]);
     }
 
+    [Fact]
+    public async Task Should_Create_A_Kickoff_Without_Changing_The_Recurring_Schedule()
+    {
+        await SaveThroughConfirmationAsync(hasFlexibleVersion: false);
+        var sunday = new DateOnly(2026, 8, 30);
+
+        var completed = await _firstOrbitService.CompleteAsync(new CompleteFirstOrbitDto
+        {
+            ClientMutationId = Guid.NewGuid(),
+            LocalDate = sunday
+        });
+
+        var habit = await _habitService.GetAsync(completed.CreatedHabitId!.Value);
+        habit.WeekdayMask.ShouldBe(62);
+        habit.IsArchived.ShouldBeFalse();
+
+        var today = await _todayService.GetAsync(new TodayInput
+        {
+            LocalDate = sunday,
+            TimeZoneId = "UTC"
+        });
+        var kickoff = today.Items.Single(x => x.HabitId == habit.Id);
+        kickoff.Source.ShouldBe(HabitOccurrenceSource.Kickoff);
+    }
+
     private async Task SaveThroughConfirmationAsync(bool hasFlexibleVersion)
     {
         await _firstOrbitService.SavePreferencesAsync(new SaveFirstOrbitPreferencesDto

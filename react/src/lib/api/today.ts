@@ -16,6 +16,7 @@ export interface TodayItemDto {
   timeZoneId: string
   plannedLocalTime?: string | null
   plannedAtUtc?: string | null
+  source: 1 | 2
   status: number
   completion?: OccurrenceCompletionDto | null
   versions: HabitVersionDto[]

@@ -62,6 +62,38 @@ public class OccurrenceManager : DomainService
         }
     }
 
+    public async Task EnsureForHabitAsync(
+        Guid? tenantId,
+        Habit habit,
+        DateOnly localDate,
+        string timeZoneId,
+        HabitOccurrenceSource source)
+    {
+        var timeZone = GetTimeZone(timeZoneId);
+        var occurrenceQuery = await _occurrenceRepository.GetQueryableAsync();
+        var exists = await AsyncExecuter.AnyAsync(occurrenceQuery.Where(x =>
+            x.OwnerId == habit.OwnerId &&
+            x.HabitId == habit.Id &&
+            x.LocalDate == localDate));
+        if (exists)
+        {
+            return;
+        }
+
+        var occurrence = new HabitOccurrence(
+            GuidGenerator.Create(),
+            tenantId,
+            habit.OwnerId,
+            habit.Id,
+            habit.LifeAreaId,
+            localDate,
+            timeZoneId,
+            habit.PreferredTime,
+            CalculatePlannedAtUtc(localDate, habit.PreferredTime, timeZone),
+            source);
+        await _occurrenceRepository.InsertAsync(occurrence, autoSave: true);
+    }
+
     public void Complete(
         HabitOccurrence occurrence,
         Habit habit,

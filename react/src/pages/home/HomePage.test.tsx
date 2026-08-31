@@ -21,7 +21,7 @@ describe('HomePage', () => {
       timeZoneId: 'UTC',
       items: [{
         id: 'occurrence', habitId: 'habit', lifeAreaId: 'health', habitName: 'Morning walk', lifeAreaName: 'Health',
-        localDate: '2026-08-31', timeZoneId: 'UTC', plannedLocalTime: '07:30:00',
+        localDate: '2026-08-31', timeZoneId: 'UTC', plannedLocalTime: '07:30:00', source: 1,
         status: 1, completion: null,
         versions: [
           { id: 'full', mode: 1, title: 'Walk 30 minutes', targetMinutes: 30 },
@@ -75,7 +75,7 @@ describe('HomePage', () => {
       timeZoneId: 'UTC',
       items: [{
         id: 'occurrence', habitId: 'habit', lifeAreaId: 'health', habitName: 'Morning walk', lifeAreaName: 'Health',
-        localDate: '2026-08-31', timeZoneId: 'UTC', plannedLocalTime: '07:30:00', status: 1, completion: null,
+        localDate: '2026-08-31', timeZoneId: 'UTC', plannedLocalTime: '07:30:00', source: 1, status: 1, completion: null,
         versions: [{ id: 'full', mode: 1, title: 'Walk 30 minutes', targetMinutes: 30 }],
       }],
     })

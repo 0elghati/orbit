@@ -148,6 +148,7 @@ public class OrbitDbContext :
             b.ToTable(OrbitConsts.DbTablePrefix + "HabitOccurrences", OrbitConsts.DbSchema);
             b.ConfigureByConvention();
             b.Property(x => x.TimeZoneId).IsRequired().HasMaxLength(HabitOccurrenceConsts.MaxTimeZoneIdLength);
+            b.Property(x => x.Source).HasDefaultValue(HabitOccurrenceSource.RecurringSchedule);
             b.Property(x => x.Status).HasDefaultValue(HabitOccurrenceStatus.Scheduled);
             b.Property(x => x.CompletedVersionTitle).HasMaxLength(HabitConsts.MaxVersionTitleLength);
             b.Property(x => x.CompletionTimeZoneId).HasMaxLength(HabitOccurrenceConsts.MaxTimeZoneIdLength);

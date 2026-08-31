@@ -133,11 +133,12 @@ public class FirstOrbitAppService : OrbitAppService, IFirstOrbitAppService
             minimum);
         await _habitRepository.InsertAsync(habit, autoSave: true);
 
-        await _occurrenceManager.MaterializeAsync(
+        await _occurrenceManager.EnsureForHabitAsync(
             CurrentTenant.Id,
-            ownerId,
+            habit,
             input.LocalDate,
-            profile.TimeZoneId!);
+            profile.TimeZoneId!,
+            HabitOccurrenceSource.Kickoff);
 
         profile.Complete(
             lifeArea.Id,
