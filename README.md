@@ -9,6 +9,7 @@ Orbit is an ABP layered monolith with a React web application and an Expo/React 
 - [`docs/vertical-slices.md`](docs/vertical-slices.md)
 - [`docs/progress.md`](docs/progress.md)
 - [`docs/testing.md`](docs/testing.md)
+- [`docs/backlog/connected-product-experience.md`](docs/backlog/connected-product-experience.md) — proposed, unprioritized onboarding, workflow, reminder, and gamification backlog
 
 ## Architecture
 
