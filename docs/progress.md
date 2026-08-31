@@ -8,7 +8,7 @@ Last updated: 2026-08-31
 | 1. Authentication and owner boundary | **Done** | Mobile authorization-code + PKCE, device-keystore tokens, strict redirect seeding, authenticated current-user endpoint, and integration tests. Mobile login requires an Expo development build because Expo Go cannot own the `orbit://` callback. |
 | 2. Life areas | **Done** | Owner/tenant-scoped aggregate, normalized uniqueness, archive/restore, ordering/importance, PostgreSQL migration, web/mobile management, and domain/integration/UI tests. |
 | 3. Habits and versions | **Done** | Owner-scoped habit aggregate, active-area enforcement, weekly cadence, exactly one Full/Minimum/Restart version, API, migration, web/mobile editors, and domain/integration/UI tests. |
-| 4. Scheduled occurrences and Today | In progress | Idempotent materialization for an explicit local date/time zone, bounded query, web/mobile Today, migration, and tests. |
+| 4. Scheduled occurrences and Today | **Done** | Owner/date uniqueness, explicit local date and time-zone materialization, 100-item bounded query, PostgreSQL migration, calm web/mobile Today views, and idempotency/time-zone/UI tests. |
 | 5. Completion and offline synchronization | Pending | Requires stable occurrence identity. |
 | 6. Miss, rescue, and recovery | Pending | Requires completion transitions. |
 | 7. Weekly Rhythm Score | Pending | Requires trustworthy occurrence evidence. |

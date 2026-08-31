@@ -1,82 +1,63 @@
-import { useContext } from 'react';
-import { View, Text, ScrollView } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useSelector } from 'react-redux';
-import { Ionicons } from '@expo/vector-icons';
-
 import { appConfigSelector } from '../../store/selectors/AppSelectors';
-import { useThemeColors } from '../../hooks';
-import { ThemedLogo } from '../../components';
-import { LocalizationContext } from '../../contexts/LocalizationContext';
+import { getLocalTodayInput, getToday, materializeToday, type TodayDto } from '../../api/TodayAPI';
 import type { HomeScreenProps } from '../../navigators/types';
 
-const features = [
-  { icon: 'shield-checkmark-outline' as const, titleKey: '::Feature:Secure', descKey: '::Feature:SecureDesc' },
-  { icon: 'flash-outline' as const, titleKey: '::Feature:Fast', descKey: '::Feature:FastDesc' },
-  { icon: 'phone-portrait-outline' as const, titleKey: '::Feature:Modern', descKey: '::Feature:ModernDesc' },
-];
-
 function HomeScreen({ navigation }: HomeScreenProps) {
-  const { t } = useContext(LocalizationContext);
-  const { accentColor } = useThemeColors();
   const currentUser = useSelector(appConfigSelector)?.currentUser;
+  const [today, setToday] = useState<TodayDto | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
-  const greeting = currentUser?.isAuthenticated && currentUser?.name
-    ? `${t('::Welcome')}, ${currentUser.name}!`
-    : `${t('::Welcome')}!`;
+  useEffect(() => {
+    if (!currentUser?.isAuthenticated) return;
+    let active = true;
+    const input = getLocalTodayInput();
+    void materializeToday(input)
+      .then(() => getToday(input))
+      .then(result => { if (active) setToday(result); })
+      .catch(() => { if (active) setError('Today could not be loaded.'); });
+    return () => { active = false; };
+  }, [currentUser?.isAuthenticated]);
+
+  if (!currentUser?.isAuthenticated) {
+    return (
+      <View className="flex-1 items-center justify-center bg-background dark:bg-background-dark px-7">
+        <Text className="text-xs font-semibold uppercase tracking-widest text-muted-foreground dark:text-muted-dark-foreground">Orbit</Text>
+        <Text className="mt-3 text-center text-3xl font-bold text-foreground dark:text-foreground-dark">Build rhythm without demanding perfection.</Text>
+        <Text className="mt-3 text-center text-muted-foreground dark:text-muted-dark-foreground">Plan a Full version, keep a Minimum, and make Restart an intentional win.</Text>
+        <Pressable onPress={() => navigation.getParent()?.navigate('AccountTab')} className="mt-6 rounded-lg bg-accent dark:bg-accent-dark px-6 py-3"><Text className="font-semibold text-accent-foreground dark:text-accent-dark-foreground">Sign in</Text></Pressable>
+      </View>
+    );
+  }
 
   return (
-    <ScrollView
-      className="flex-1 bg-background dark:bg-background-dark"
-      contentContainerStyle={{ paddingBottom: 32 }}
-      showsVerticalScrollIndicator={false}>
-
-      {/* Hero Section */}
-      <View className="items-center">
-        <ThemedLogo />
-
-        <Text className="text-3xl font-bold text-foreground dark:text-foreground-dark tracking-tight text-center">
-          {greeting}
-        </Text>
-        <Text className="text-[15px] text-muted-foreground dark:text-muted-dark-foreground mt-2 text-center leading-relaxed px-4">
-          {t('::LongWelcomeMessage')}
-        </Text>
-      </View>
-
-      {/* Feature Cards */}
-      <View className="px-6 mt-10">
-        <View className="flex-row gap-3">
-          {features.slice(0, 2).map((feature, index) => (
-            <View
-              key={index}
-              className="flex-1 bg-card dark:bg-card-dark rounded-xl border border-card-border dark:border-card-border-dark shadow-sm p-4">
-              <View className="w-10 h-10 rounded-lg bg-secondary dark:bg-secondary-dark items-center justify-center mb-3">
-                <Ionicons name={feature.icon} size={20} color={accentColor} />
+    <ScrollView className="flex-1 bg-background dark:bg-background-dark" contentContainerStyle={{ padding: 20, paddingBottom: 40 }}>
+      <Text className="text-sm text-muted-foreground dark:text-muted-dark-foreground">{today?.localDate ?? 'Today'}</Text>
+      <Text className="text-3xl font-bold text-foreground dark:text-foreground-dark">Today</Text>
+      <Text className="mt-1 text-muted-foreground dark:text-muted-dark-foreground">Choose the version that fits the day you actually have.</Text>
+      {error ? <Text className="mt-5 text-red-600">{error}</Text> : null}
+      {!error && !today ? <Text className="mt-5 text-muted-foreground dark:text-muted-dark-foreground">Preparing today…</Text> : null}
+      {today?.items.length === 0 ? (
+        <View className="mt-5 rounded-2xl border border-card-border dark:border-card-border-dark bg-card dark:bg-card-dark p-5"><Text className="font-semibold text-foreground dark:text-foreground-dark">Nothing is due.</Text><Text className="mt-1 text-sm text-muted-foreground dark:text-muted-dark-foreground">A quiet day counts too.</Text></View>
+      ) : null}
+      <View className="mt-5 gap-4">
+        {today?.items.map(item => (
+          <View key={item.id} className="rounded-2xl border border-card-border dark:border-card-border-dark bg-card dark:bg-card-dark p-4">
+            <View className="flex-row items-start justify-between">
+              <View><Text className="text-lg font-semibold text-foreground dark:text-foreground-dark">{item.habitName}</Text><Text className="text-sm text-muted-foreground dark:text-muted-dark-foreground">{item.lifeAreaName}</Text></View>
+              <Text className="text-sm text-muted-foreground dark:text-muted-dark-foreground">{item.plannedLocalTime?.slice(0, 5) ?? 'Any time'}</Text>
+            </View>
+            {item.versions.map(version => (
+              <View key={version.id} className="mt-3 rounded-xl bg-secondary dark:bg-secondary-dark p-3">
+                <Text className="text-xs font-semibold uppercase text-muted-foreground dark:text-muted-dark-foreground">{['', 'Full', 'Minimum', 'Restart'][version.mode]}</Text>
+                <Text className="mt-1 font-medium text-foreground dark:text-foreground-dark">{version.title}</Text>
+                <Text className="text-sm text-muted-foreground dark:text-muted-dark-foreground">{version.targetMinutes} min</Text>
               </View>
-              <Text className="text-sm font-semibold text-foreground dark:text-foreground-dark">
-                {t(feature.titleKey)}
-              </Text>
-              <Text className="text-xs text-muted-foreground dark:text-muted-dark-foreground mt-1 leading-relaxed">
-                {t(feature.descKey)}
-              </Text>
-            </View>
-          ))}
-        </View>
-
-        <View className="mt-3">
-          <View className="bg-card dark:bg-card-dark rounded-xl border border-card-border dark:border-card-border-dark shadow-sm p-4 flex-row items-center">
-            <View className="w-10 h-10 rounded-lg bg-secondary dark:bg-secondary-dark items-center justify-center mr-4">
-              <Ionicons name={features[2].icon} size={20} color={accentColor} />
-            </View>
-            <View className="flex-1">
-              <Text className="text-sm font-semibold text-foreground dark:text-foreground-dark">
-                {t(features[2].titleKey)}
-              </Text>
-              <Text className="text-xs text-muted-foreground dark:text-muted-dark-foreground mt-1 leading-relaxed">
-                {t(features[2].descKey)}
-              </Text>
-            </View>
+            ))}
           </View>
-        </View>
+        ))}
       </View>
     </ScrollView>
   );

@@ -3,6 +3,7 @@ using Volo.Abp.AuditLogging.EntityFrameworkCore;
 using Orbit.AppUsers;
 using Orbit.LifeAreas;
 using Orbit.Habits;
+using Orbit.Occurrences;
 using Volo.Abp.BackgroundJobs.EntityFrameworkCore;
 using Volo.Abp.BlobStoring.Database.EntityFrameworkCore;
 using Volo.Abp.Data;
@@ -39,6 +40,7 @@ public class OrbitDbContext :
     public DbSet<LifeArea> LifeAreas { get; set; }
     public DbSet<Habit> Habits { get; set; }
     public DbSet<HabitVersion> HabitVersions { get; set; }
+    public DbSet<HabitOccurrence> HabitOccurrences { get; set; }
 
     #region Entities from the modules
 
@@ -137,6 +139,17 @@ public class OrbitDbContext :
             b.ConfigureByConvention();
             b.Property(x => x.Title).IsRequired().HasMaxLength(HabitConsts.MaxVersionTitleLength);
             b.HasIndex(x => new { x.HabitId, x.Mode }).IsUnique();
+        });
+
+        builder.Entity<HabitOccurrence>(b =>
+        {
+            b.ToTable(OrbitConsts.DbTablePrefix + "HabitOccurrences", OrbitConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.TimeZoneId).IsRequired().HasMaxLength(HabitOccurrenceConsts.MaxTimeZoneIdLength);
+            b.HasIndex(x => new { x.ScopeId, x.OwnerId, x.HabitId, x.LocalDate }).IsUnique();
+            b.HasIndex(x => new { x.ScopeId, x.OwnerId, x.LocalDate });
+            b.HasOne<Habit>().WithMany().HasForeignKey(x => x.HabitId).OnDelete(DeleteBehavior.Restrict);
+            b.HasOne<LifeArea>().WithMany().HasForeignKey(x => x.LifeAreaId).OnDelete(DeleteBehavior.Restrict);
         });
 
         //builder.Entity<YourEntity>(b =>

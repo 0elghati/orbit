@@ -8,6 +8,7 @@ Orbit is an ABP layered monolith with a React web application and an Expo/React 
 - [`docs/domain-glossary.md`](docs/domain-glossary.md)
 - [`docs/vertical-slices.md`](docs/vertical-slices.md)
 - [`docs/progress.md`](docs/progress.md)
+- [`docs/testing.md`](docs/testing.md)
 
 ## Architecture
 
@@ -56,7 +57,15 @@ See [`etc/docker/README.md`](etc/docker/README.md) for the container layout.
 
 ## Run on an Android phone
 
-The mobile app is deliberately not containerized. Keep the Docker web stack running, connect the phone and computer to the same network, and use a current Expo Go version compatible with Expo SDK 57.
+The mobile app is deliberately not containerized. Keep the Docker web stack running and connect the phone and computer to the same network. Mobile authentication uses the `orbit://auth/callback` application scheme, so Expo Go is not supported; install an Orbit development build once:
+
+```powershell
+Set-Location .\react-native
+npx eas-cli@latest login
+yarn build:android:development
+```
+
+Install the returned build on the phone. For each development session, run from the repository root:
 
 From the repository root:
 
@@ -64,7 +73,7 @@ From the repository root:
 .\react-native\run-mobile.ps1
 ```
 
-The script detects the computer's LAN address, checks that the Docker API is reachable through port `44328`, starts Expo in LAN mode, and prints a QR code. Scan that QR code using Expo Go.
+The script detects the computer's LAN address, checks that the Docker API is reachable through port `44328`, starts Expo in development-client LAN mode, and prints a QR code for the installed Orbit build.
 
 If automatic address detection chooses the wrong adapter:
 

@@ -60,7 +60,7 @@ function renderPage() {
 describe('UsersPage', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    vi.mocked(appUsersApi.getAppUsers).mockResolvedValue(MOCK_USERS as any)
+    vi.mocked(appUsersApi.getAppUsers).mockResolvedValue(MOCK_USERS)
   })
 
   it('shows loading state while fetching', () => {

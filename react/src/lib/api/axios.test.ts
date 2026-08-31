@@ -222,7 +222,7 @@ describe('axios interceptors', () => {
       const handler = getResponseHandler()
 
       await expect(handler.rejected(error)).rejects.toThrow('Forbidden')
-      expect(window.location.href).toBe('/403')
+      expect(window.location.pathname).toBe('/403')
     })
 
     it('passes through mutating 403 responses so callers can show ABP errors', async () => {

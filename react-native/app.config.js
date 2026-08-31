@@ -37,6 +37,7 @@ export default {
     },
     plugins: [
       'expo-font',
+      'expo-dev-client',
       'expo-splash-screen',
       'expo-status-bar',
       'expo-secure-store',

@@ -55,7 +55,8 @@ export function ResetPasswordPage() {
         resetToken,
         password: data.password,
       })
-      window.location.href = '/account/login'
+      window.history.pushState({}, '', '/account/login')
+      window.dispatchEvent(new PopStateEvent('popstate'))
     } catch (err: unknown) {
       const msg =
         err && typeof err === 'object' && 'response' in err

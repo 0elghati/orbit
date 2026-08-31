@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { Link, useRouterState } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { ChevronDown, ChevronRight, ExternalLink } from 'lucide-react'
@@ -53,21 +53,6 @@ export function Sidebar({ onNavigate }: SidebarProps) {
     collectExpandedPaths(visibleItems, initial)
     return initial
   })
-
-  useEffect(() => {
-    setExpanded((prev) => {
-      const toAdd = new Set<string>()
-      collectExpandedPaths(visibleItems, toAdd)
-      let changed = false
-      for (const path of toAdd) {
-        if (!prev.has(path)) { changed = true; break }
-      }
-      if (!changed) return prev
-      const next = new Set(prev)
-      for (const path of toAdd) next.add(path)
-      return next
-    })
-  }, [pathname])
 
   const toggleExpanded = (path: string) => {
     setExpanded((prev) => {

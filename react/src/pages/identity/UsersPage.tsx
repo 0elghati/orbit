@@ -71,6 +71,7 @@ export function UsersPage() {
   const { data, isLoading } = useQuery({
     queryKey: ['app', 'users', queryParams],
     queryFn: () => getAppUsers(queryParams),
+    placeholderData: (previousData) => previousData,
   })
 
   const users = data?.items ?? []

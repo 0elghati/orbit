@@ -9,4 +9,5 @@ public static class OrbitDomainErrorCodes
     public const string HabitWeekdayMaskInvalid = "Orbit:Habits:WeekdayMaskInvalid";
     public const string HabitVersionTargetInvalid = "Orbit:Habits:VersionTargetInvalid";
     public const string HabitVersionOrderInvalid = "Orbit:Habits:VersionOrderInvalid";
+    public const string OccurrenceTimeZoneInvalid = "Orbit:Occurrences:TimeZoneInvalid";
 }

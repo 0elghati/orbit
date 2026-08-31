@@ -74,6 +74,10 @@ async function tryRefreshAccessToken(): Promise<string | null> {
 async function addAuthorizationHeader(
   config: InternalAxiosRequestConfig
 ): Promise<void> {
+  if (config.authRetryAttempted && config.headers.Authorization) {
+    return
+  }
+
   const userBeforeRenew = await userManager.getUser()
   const accessToken = await ensureAccessToken()
   if (accessToken) {
@@ -153,7 +157,8 @@ api.interceptors.response.use(
       config?.skip403Redirect !== true &&
       !isMutatingRequest(config?.method)
     ) {
-      window.location.href = '/403'
+      window.history.pushState({}, '', '/403')
+      window.dispatchEvent(new PopStateEvent('popstate'))
       return Promise.reject(new Error('Forbidden'))
     }
 

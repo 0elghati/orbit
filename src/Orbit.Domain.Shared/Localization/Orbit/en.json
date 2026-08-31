@@ -35,19 +35,17 @@
     "ChoosePhoto": "Choose Photo",
     "Menu:Home": "Home",
     "LongWelcomeMessage": "Welcome to the application. This is a startup project based on the ABP framework. For more information visit",
-    "Welcome": "Welcome"
-    ,
+    "Welcome": "Welcome",
     "AppUser:Users": "Users",
     "Permission:AdminConsole.Access": "Admin Console",
-    "Permission:AdminConsole.Customization": "Customization"
-    ,
+    "Permission:AdminConsole.Customization": "Customization",
     "Orbit:LifeAreas:NameAlreadyExists": "A life area named '{Name}' already exists.",
     "Orbit:LifeAreas:ImportanceOutOfRange": "Importance must be between 1 and 5.",
-    "Orbit:LifeAreas:DisplayOrderOutOfRange": "Display order cannot be negative."
-    ,
+    "Orbit:LifeAreas:DisplayOrderOutOfRange": "Display order cannot be negative.",
     "Orbit:Habits:LifeAreaUnavailable": "Choose one of your active life areas.",
     "Orbit:Habits:WeekdayMaskInvalid": "Choose at least one weekday.",
     "Orbit:Habits:VersionTargetInvalid": "Version minutes must be between 1 and 1440.",
-    "Orbit:Habits:VersionOrderInvalid": "Full minutes must be at least Minimum minutes, and Minimum must be at least Restart."
+    "Orbit:Habits:VersionOrderInvalid": "Full minutes must be at least Minimum minutes, and Minimum must be at least Restart.",
+    "Orbit:Occurrences:TimeZoneInvalid": "The time zone '{TimeZoneId}' is not recognized."
   }
 }

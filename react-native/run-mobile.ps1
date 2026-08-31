@@ -48,10 +48,10 @@ catch {
 }
 
 $env:EXPO_PUBLIC_API_URL = $ApiUrl
-$env:EXPO_PUBLIC_APP_URL = "orbit://"
+$env:EXPO_PUBLIC_APP_URL = "orbit://auth/callback"
 
 Write-Host "Starting Orbit Mobile against $ApiUrl" -ForegroundColor Green
-Write-Host "Open Expo Go on a phone connected to the same network and scan the QR code."
+Write-Host "Open the installed Orbit development build on a phone connected to the same network and scan the QR code."
 
 Set-Location $PSScriptRoot
 yarn start:lan --clear
