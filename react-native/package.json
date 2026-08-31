@@ -1,0 +1,74 @@
+{
+  "name": "orbit",
+  "version": "1.0.0",
+  "main": "node_modules/expo/AppEntry.js",
+  "scripts": {
+    "start": "expo start --port 19000",
+    "start:lan": "expo start --lan --port 19000",
+    "android": "expo start --android",
+    "ios": "expo start --ios",
+    "web": "expo start --web",
+    "create:local-proxy": "npx local-ssl-proxy --source ${SOURCE_PORT:-443} --target 8081 --cert localhost.pem --key localhost-key.pem",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf node_modules .expo",
+    "doctor": "npx expo-doctor",
+    "build:android:apk": "npx eas-cli@latest build --platform android --profile preview"
+  },
+  "dependencies": {
+    "@expo/metro-runtime": "~57.0.14",
+    "@expo/react-native-action-sheet": "^4.0.0",
+    "@expo/vector-icons": "^15.1.1",
+    "@react-native-async-storage/async-storage": "2.2.0",
+    "@react-navigation/bottom-tabs": "^7.15.9",
+    "@react-navigation/native": "^7.1.26",
+    "@react-navigation/native-stack": "^7.9.0",
+    "@reduxjs/toolkit": "^1.7.1",
+    "axios": "~1.2.1",
+    "expo": "~57.0.18",
+    "expo-font": "~57.0.2",
+    "expo-image-picker": "~57.0.14",
+    "expo-linking": "~57.0.8",
+    "expo-splash-screen": "~57.0.8",
+    "expo-status-bar": "~57.0.1",
+    "formik": "^2.0.0",
+    "i18n-js": "^3.8.0",
+    "nativewind": "^4.2.3",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "react-native": "0.86.3",
+    "react-native-gesture-handler": "~2.32.0",
+    "react-native-paper": "^5.9.1",
+    "react-native-reanimated": "4.5.1",
+    "react-native-root-toast": "^4.0.1",
+    "react-native-safe-area-context": "~5.7.0",
+    "react-native-screens": "~4.26.0",
+    "react-native-web": "~0.21.0",
+    "react-native-worklets": "0.10.1",
+    "react-redux": "^8.0.0",
+    "redux": "^4.2.1",
+    "redux-persist": "^6.0.0",
+    "yup": "^0.32.11"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.19.3",
+    "@babel/plugin-transform-modules-commonjs": "^7.27.1",
+    "@babel/plugin-transform-template-literals": "^7.25.7",
+    "@babel/preset-env": "^7.24.0",
+    "@types/react": "~19.2.10",
+    "@typescript-eslint/eslint-plugin": "^8.0.0",
+    "@typescript-eslint/parser": "^8.0.0",
+    "babel-plugin-module-resolver": "^5.0.2",
+    "tailwindcss": "^3.4.19",
+    "typescript": "~6.0.3"
+  },
+  "expo": {
+    "doctor": {
+      "reactNativeDirectoryCheck": {
+        "exclude": [
+          "redux-persist"
+        ]
+      }
+    }
+  },
+  "private": true
+}

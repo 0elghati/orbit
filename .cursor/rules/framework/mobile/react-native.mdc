@@ -1,0 +1,231 @@
+---
+description: "ABP React Native (Pro) mobile patterns and best practices"
+globs:
+  - "**/react-native/**/*.ts"
+  - "**/react-native/**/*.tsx"
+  - "**/apps/mobile/react-native/**/*"
+alwaysApply: false
+---
+
+# ABP React Native UI
+
+> **Docs**: https://abp.io/docs/latest/framework/ui/react-native
+
+The mobile app is an **Expo** managed React Native project (TypeScript) using
+**React Navigation**, **Redux Toolkit** + **redux-persist**, **axios**,
+**Formik** + **Yup** (forms), **react-native-paper** (Material inputs/buttons),
+**NativeWind** (Tailwind for React Native) with light/dark theming, and
+**i18n-js** for localization.
+
+## Project Structure
+```
+react-native/
+├── App.tsx                 # Entry point (Expo)
+├── Environment.ts          # apiUrl + oAuthConfig per environment
+├── tailwind.config.js      # NativeWind theme tokens
+├── src/
+│   ├── api/                # axios instance + endpoint modules
+│   │   ├── API.ts          # configured axios instance (baseURL = apiUrl)
+│   │   ├── AccountAPI.ts   # OpenIddict token / profile picture
+│   │   ├── IdentityAPI.ts
+│   │   └── ApplicationConfigurationAPI.ts
+│   ├── interceptors/       # APIInterceptor.ts (auth header + refresh + Toast)
+│   ├── store/              # Redux Toolkit (actions/reducers/selectors/listeners)
+│   ├── navigators/         # React Navigation stacks/tabs/drawer
+│   ├── screens/            # Feature screens (Home, Account, Settings, ...)
+│   ├── components/         # Reusable UI (Loading, FormButtons, ValidationMessage)
+│   ├── hooks/              # useThemeColors, useLogout, ...
+│   ├── services/           # LocalizationService
+│   ├── theme/              # colors.ts + theme helpers
+│   ├── contexts/           # LocalizationContext
+│   └── locales/            # en.json, tr.json
+```
+
+## Run & Tooling
+```bash
+# from the react-native/ folder
+yarn install
+yarn start          # Expo dev server
+```
+
+Backend URL and OAuth client are configured in `Environment.ts` — point `apiUrl`
+and `oAuthConfig.issuer` to your running backend (use the LAN IP, not `localhost`,
+when testing on a physical device).
+
+## API Calls
+All HTTP goes through the shared axios instance; never create ad-hoc axios clients.
+```typescript
+// src/api/API.ts
+import axios from 'axios';
+import { getEnvVars } from '../../Environment';
+
+const { apiUrl } = getEnvVars();
+export default axios.create({ baseURL: apiUrl, withCredentials: false });
+```
+
+Add new endpoints as small modules under `src/api/` that import the instance:
+```typescript
+// src/api/BookAPI.ts
+import api from './API';
+
+export const getBookList = (params?: object) =>
+  api.get('/api/app/book', { params }).then(({ data }) => data);
+
+export const createBook = (input: object) =>
+  api.post('/api/app/book', input).then(({ data }) => data);
+```
+
+## Authentication (OpenIddict)
+Login uses the OAuth **password** grant against `/connect/token`; tokens are stored
+in the persisted store and attached by the interceptor. Use refresh-token rotation;
+revoke on logout via `useLogout`.
+```typescript
+// password grant (src/api/AccountAPI.ts)
+const params = new URLSearchParams({
+  grant_type: 'password',
+  scope: oAuthConfig.scope,
+  username,
+  password,
+  client_id: oAuthConfig.clientId,
+});
+```
+- Access/refresh tokens live in the persisted Redux slice (`PersistentStorage`).
+- `src/interceptors/APIInterceptor.ts` injects `Authorization: Bearer` and refreshes
+  on 401 — extend it there rather than per-request.
+
+## Forms (Formik + Yup)
+Build forms with `useFormik` and a Yup `validationSchema`; render inputs with
+**react-native-paper** `TextInput` and show errors via the `ValidationMessage`
+component. Validation messages are localization keys (ABP convention).
+```tsx
+import * as Yup from 'yup';
+import { useFormik } from 'formik';
+import { TextInput } from 'react-native-paper';
+import { ValidationMessage } from '../../components';
+import { createBook } from '../../api/BookAPI';
+
+const validationSchema = Yup.object().shape({
+  name: Yup.string().required('::ThisFieldIsRequired'),
+  price: Yup.number().min(0).required('::ThisFieldIsRequired'),
+});
+
+const formik = useFormik({
+  initialValues: { name: '', price: 0 },
+  validationSchema,
+  validateOnChange: false,
+  validateOnBlur: true,
+  onSubmit: async values => {
+    await createBook(values);
+  },
+});
+
+return (
+  <>
+    <TextInput
+      label={t('::Name')}
+      value={formik.values.name}
+      onChangeText={formik.handleChange('name')}
+      onBlur={formik.handleBlur('name')}
+    />
+    <ValidationMessage>{formik.errors.name}</ValidationMessage>
+  </>
+);
+```
+Trigger submit with `formik.handleSubmit()` and disable the button while
+`formik.isSubmitting`. On API failure, surface field errors with
+`formik.setFieldError('name', 'AbpAccount::SomeError')`.
+
+## Authorization (Permissions)
+The template ships without permission gating by default. The backend returns
+`auth.grantedPolicies` in `/api/abp/application-configuration` (stored in the app
+config slice). Gate **UI** with a `usePermission` hook — the API still enforces
+authorization server-side.
+```tsx
+// src/hooks/UsePermission.ts
+import { useSelector } from 'react-redux';
+import { createGrantedPolicySelector } from '../store/selectors/AppSelectors';
+
+export function usePermission(policyKey: string): boolean {
+  return useSelector(createGrantedPolicySelector(policyKey));
+}
+
+// usage
+const canCreate = usePermission('BookStore.Books.Create');
+return canCreate ? <Button onPress={handleCreate}>{t('::NewBook')}</Button> : null;
+```
+- Policy syntax: single `'BookStore.Books'`, OR `'A||B'`, AND `'A&&B'`.
+- For conditional drawer/menu items, wrap with the `withPermission` HOC.
+- See `docs/permission-guide.md` in the generated app for the full selector + HOC setup.
+
+## State Management (Redux Toolkit)
+Store is configured in `src/store/index.ts` with `redux-persist` (AsyncStorage,
+`whitelist: ['persistentStorage']`). Organize each slice across the four folders:
+```
+src/store/
+├── actions/      # createAction / thunks
+├── reducers/     # createReducer / slices + rootReducer (index.ts)
+├── selectors/    # typed selectors (e.g. appConfigSelector, granted policy)
+└── listeners/    # createListenerMiddleware effects
+```
+- Read state with selectors + `useSelector`; dispatch via `useDispatch`.
+- Only persistent data (tokens, prefs) belongs in the persisted slice.
+
+## Navigation (React Navigation)
+Navigators live in `src/navigators/`. The root layout is either a **bottom-tab** or a
+**drawer** depending on the navigation type chosen at solution creation; auth screens
+sit under `AccountNavigator`. Use the typed param lists in `navigators/types.ts`:
+```typescript
+import { useNavigation } from '@react-navigation/native';
+import type { BottomTabParamList } from '../navigators/types';
+
+const navigation = useNavigation();
+navigation.navigate('Home');
+```
+
+## Theming & Styling (NativeWind + Paper)
+Layout/visuals use Tailwind utility classes via `className` with `dark:` variants;
+form controls come from **react-native-paper**. Do **not** hand-roll `StyleSheet`
+for new components.
+```tsx
+import { View, Text } from 'react-native';
+
+export function BookCard({ name }: { name: string }) {
+  return (
+    <View className="rounded-xl bg-white p-4 dark:bg-zinc-900">
+      <Text className="text-base font-medium text-zinc-900 dark:text-zinc-50">{name}</Text>
+    </View>
+  );
+}
+```
+For components that cannot take `className` (e.g. Paper `TextInput`, navigator headers),
+read raw color values from the `useThemeColors` hook instead of hardcoding hex codes.
+Icons come from `@expo/vector-icons` (Ionicons) or Paper's built-in icon names.
+
+## Notifications (Toast)
+Use **react-native-root-toast** for transient feedback; global API errors are already
+toasted from `src/interceptors/APIInterceptor.ts`.
+```typescript
+import Toast from 'react-native-root-toast';
+
+Toast.show(t('::SavedSuccessfully'), { duration: 10000 });
+```
+
+## Localization (i18n-js)
+User-facing strings come from `src/locales/*.json` through `LocalizationService` /
+`LocalizationContext`. Keys use the ABP `::` convention (`::Key`) or a module prefix
+(`AbpIdentity::Users`). Never hardcode display strings.
+```tsx
+import { LocalizationContext } from '../contexts/LocalizationContext';
+
+const { t } = useContext(LocalizationContext);
+return <Text>{t('::Welcome')}</Text>;
+```
+Add keys to **every** locale file (`en.json`, `tr.json`, ...) when introducing text.
+
+## Conventions
+- TypeScript everywhere; type API responses and navigation params.
+- Reuse `components/` (`Loading`, `FormButtons`, `ValidationMessage`) before adding
+  new primitives.
+- Keep secrets/URLs in `Environment.ts`, not inline.
+- Mirror the existing folder responsibilities — API in `api/`, side effects in
+  `store/listeners/`, view logic in `screens/`, cross-cutting HTTP in `interceptors/`.

@@ -1,0 +1,134 @@
+{
+  "template": "app",
+  "imports": {
+    "Volo.Abp.LeptonXTheme": {
+      "version": "5.4.1",
+      "isInstalled": true,
+      "creationTime": "08/31/2026 16:02:47 +00:00"      
+    },
+    "Volo.Abp.TextTemplateManagement": {
+      "version": "10.4.1",
+      "isInstalled": true,
+      "creationTime": "08/31/2026 16:02:47 +00:00"
+    },
+    "Volo.Abp.LanguageManagement": {
+      "version": "10.4.1",
+      "isInstalled": true,
+      "creationTime": "08/31/2026 16:02:47 +00:00"
+    },
+    "Volo.Abp.OpenIddict.Pro": {
+      "version": "10.4.1",
+      "isInstalled": true,
+      "creationTime": "08/31/2026 16:02:47 +00:00"
+    },
+    "Volo.Abp.Gdpr": {
+      "version": "10.4.1",
+      "isInstalled": true,
+      "creationTime": "08/31/2026 16:02:47 +00:00"
+    },
+    "Volo.Abp.AuditLogging.Pro": {
+      "version": "10.4.1",
+      "isInstalled": true,
+      "creationTime": "08/31/2026 16:02:47 +00:00"
+    },
+    "Volo.Saas": {
+      "version": "10.4.1",
+      "isInstalled": true,
+      "creationTime": "08/31/2026 16:02:47 +00:00"
+    },
+    "Volo.Abp.Identity.Pro": {
+      "version": "10.4.1",
+      "isInstalled": true,
+      "creationTime": "08/31/2026 16:02:47 +00:00"
+    },
+    "Volo.Abp.Account.Pro": {
+      "version": "10.4.1",
+      "isInstalled": true,
+      "creationTime": "08/31/2026 16:02:47 +00:00"
+    },
+    "Volo.Abp.SettingManagement": {
+      "version": "10.4.1",
+      "isInstalled": true,
+      "creationTime": "08/31/2026 16:02:47 +00:00"
+    },
+    "Volo.Abp.PermissionManagement": {
+      "version": "10.4.1",
+      "isInstalled": true,
+      "creationTime": "08/31/2026 16:02:47 +00:00"
+    },
+    "Volo.Abp.FeatureManagement": {
+      "version": "10.4.1",
+      "isInstalled": true,
+      "creationTime": "08/31/2026 16:02:47 +00:00"
+    },
+    "Volo.Abp.BlobStoring.Database": {
+      "version": "10.4.1",
+      "isInstalled": true,
+      "creationTime": "08/31/2026 16:02:47 +00:00"
+    }
+  },
+  "folders": {
+    "items": {
+      "src": {},
+      "test": {}
+    }
+  },
+  "packages": {
+    "Orbit.Application": {
+      "path": "src/Orbit.Application/Orbit.Application.abppkg",
+      "folder": "src"
+    },
+    "Orbit.Application.Tests": {
+      "path": "test/Orbit.Application.Tests/Orbit.Application.Tests.abppkg",
+      "folder": "test"
+    },
+    "Orbit.Domain.Shared": {
+      "path": "src/Orbit.Domain.Shared/Orbit.Domain.Shared.abppkg",
+      "folder": "src"
+    },
+    "Orbit.Application.Contracts": {
+      "path": "src/Orbit.Application.Contracts/Orbit.Application.Contracts.abppkg",
+      "folder": "src"
+    },
+    "Orbit.HttpApi": {
+      "path": "src/Orbit.HttpApi/Orbit.HttpApi.abppkg",
+      "folder": "src"
+    },
+    "Orbit.HttpApi.Client": {
+      "path": "src/Orbit.HttpApi.Client/Orbit.HttpApi.Client.abppkg",
+      "folder": "src"
+    },
+    "Orbit.EntityFrameworkCore.Tests": {
+      "path": "test/Orbit.EntityFrameworkCore.Tests/Orbit.EntityFrameworkCore.Tests.abppkg",
+      "folder": "test"
+    },
+    "Orbit.EntityFrameworkCore": {
+      "path": "src/Orbit.EntityFrameworkCore/Orbit.EntityFrameworkCore.abppkg",
+      "folder": "src"
+    },
+    "Orbit.TestBase": {
+      "path": "test/Orbit.TestBase/Orbit.TestBase.abppkg",
+      "folder": "test"
+    },
+    "Orbit.Domain.Tests": {
+      "path": "test/Orbit.Domain.Tests/Orbit.Domain.Tests.abppkg",
+      "folder": "test"
+    },
+    "Orbit.HttpApi.Client.ConsoleTestApp": {
+      "path": "test/Orbit.HttpApi.Client.ConsoleTestApp/Orbit.HttpApi.Client.ConsoleTestApp.abppkg",
+      "folder": "test"
+    },
+    "Orbit.DbMigrator": {
+      "path": "src/Orbit.DbMigrator/Orbit.DbMigrator.abppkg",
+      "folder": "src"
+    },
+    "Orbit.HttpApi.Host": {
+      "path": "src/Orbit.HttpApi.Host/Orbit.HttpApi.Host.abppkg",
+      "folder": "src"
+    },
+    "Orbit.Domain": {
+      "path": "src/Orbit.Domain/Orbit.Domain.abppkg",
+      "folder": "src"
+    }
+  }
+}

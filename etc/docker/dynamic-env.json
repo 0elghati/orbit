@@ -1,0 +1,25 @@
+{
+  "production": true,
+  "application": {
+    "baseUrl": "http://localhost:5173",
+    "name": "Orbit",
+    "logoUrl": ""
+  },
+  "oAuthConfig": {
+    "issuer": "https://localhost:44329/",
+    "redirectUri": "http://localhost:5173",
+    "clientId": "Orbit_App",
+    "responseType": "code",
+    "scope": "offline_access openid profile email phone roles Orbit"
+  },
+  "apis": {
+    "default": {
+      "url": "https://localhost:44329",
+      "rootNamespace": "Orbit"
+    },
+    "AbpAccountPublic": {
+      "url": "https://localhost:44329",
+      "rootNamespace": "AbpAccountPublic"
+    }
+  }
+}

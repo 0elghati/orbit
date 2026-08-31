@@ -1,0 +1,23 @@
+<Solution>
+    <Configurations>
+        <Platform Name="Any CPU" />
+    </Configurations>
+    <Folder Name="/src/">
+        <Project Path="src/Orbit.Domain/Orbit.Domain.csproj" />
+        <Project Path="src/Orbit.Application/Orbit.Application.csproj" />
+        <Project Path="src/Orbit.EntityFrameworkCore/Orbit.EntityFrameworkCore.csproj" />
+        <Project Path="src/Orbit.Domain.Shared/Orbit.Domain.Shared.csproj" />
+        <Project Path="src/Orbit.Application.Contracts/Orbit.Application.Contracts.csproj" />
+        <Project Path="src/Orbit.HttpApi/Orbit.HttpApi.csproj" />
+        <Project Path="src/Orbit.HttpApi.Client/Orbit.HttpApi.Client.csproj" />
+        <Project Path="src/Orbit.HttpApi.Host/Orbit.HttpApi.Host.csproj" />
+        <Project Path="src/Orbit.DbMigrator/Orbit.DbMigrator.csproj" />
+    </Folder>
+    <Folder Name="/test/">
+        <Project Path="test/Orbit.Application.Tests/Orbit.Application.Tests.csproj" />
+        <Project Path="test/Orbit.EntityFrameworkCore.Tests/Orbit.EntityFrameworkCore.Tests.csproj" />
+        <Project Path="test/Orbit.TestBase/Orbit.TestBase.csproj" />
+        <Project Path="test/Orbit.Domain.Tests/Orbit.Domain.Tests.csproj" />
+        <Project Path="test/Orbit.HttpApi.Client.ConsoleTestApp/Orbit.HttpApi.Client.ConsoleTestApp.csproj" />
+    </Folder>
+</Solution>

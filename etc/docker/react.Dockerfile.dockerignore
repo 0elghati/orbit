@@ -1,0 +1,12 @@
+.git
+.vs
+.idea
+src
+test
+react-native
+**/bin
+**/obj
+**/Logs
+**/node_modules
+react/dist
+etc/docker/certs

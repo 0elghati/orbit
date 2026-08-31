@@ -1,0 +1,12 @@
+.git
+.vs
+.idea
+react
+react-native
+test
+etc
+**/bin
+**/obj
+**/Logs
+**/node_modules
+**/.abpstudio

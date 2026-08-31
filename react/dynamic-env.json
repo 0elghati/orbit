@@ -1,0 +1,24 @@
+{
+  "production": "true",
+  "application": {
+    "baseUrl": "http://localhost:5173",
+    "name": "Orbit",
+    "logoUrl": ""
+  },
+  "oAuthConfig": {
+    "issuer": "https://localhost:44329/",
+    "redirectUri": "http://localhost:5173",
+    "requireHttps": "false",
+    "clientId": "Orbit_App",
+    "responseType": "code",
+    "scope": "offline_access Orbit",
+    "strictDiscoveryDocumentValidation": false,
+    "skipIssuerCheck": true
+  },
+  "apis": {
+    "default": {
+      "url": "https://localhost:44329",
+      "rootNamespace": "Orbit"
+    }
+  }
+}

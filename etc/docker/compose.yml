@@ -1,0 +1,111 @@
+name: orbit
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: orbit-postgres
+    environment:
+      POSTGRES_DB: Orbit
+      POSTGRES_USER: orbit
+      POSTGRES_PASSWORD: orbit-dev-password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U orbit -d Orbit"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks:
+      - orbit
+
+  db-migrator:
+    image: orbit-db-migrator:dev
+    container_name: orbit-db-migrator
+    build:
+      context: ../..
+      dockerfile: etc/docker/backend.Dockerfile
+      target: migrator
+    environment:
+      DOTNET_ENVIRONMENT: Production
+      ConnectionStrings__Default: Host=postgres;Port=5432;Database=Orbit;User ID=orbit;Password=orbit-dev-password;Pooling=false
+      OpenIddict__Applications__Orbit_App__RootUrl: http://localhost:5173
+      OpenIddict__Applications__Orbit_AdminConsole__RootUrl: https://localhost:44329/admin-console
+      OpenIddict__Applications__Orbit_Mobile__RootUrl: orbit://
+      OpenIddict__Applications__Orbit_Swagger__RootUrl: https://localhost:44329
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - orbit
+
+  api:
+    image: orbit-api:dev
+    container_name: orbit-api
+    build:
+      context: ../..
+      dockerfile: etc/docker/backend.Dockerfile
+      target: api
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: https://+:8081;http://+:8080
+      Kestrel__Certificates__Default__Path: /https/localhost.pfx
+      Kestrel__Certificates__Default__Password: orbit-local-https
+      App__SelfUrl: https://localhost:44329
+      App__ReactUrl: http://localhost:5173
+      App__MobileUrl: orbit://
+      App__CorsOrigins: http://localhost:5173,http://localhost:19000,http://localhost:19006,https://localhost:8443
+      App__RedirectAllowedUrls: http://localhost:5173,http://localhost:19000,http://localhost:19006,https://localhost:8443,orbit://
+      App__HealthCheckUrl: http://localhost:8080/health-status
+      AuthServer__Authority: https://localhost:44329
+      AuthServer__RequireHttpsMetadata: "false"
+      ConnectionStrings__Default: Host=postgres;Port=5432;Database=Orbit;User ID=orbit;Password=orbit-dev-password;Pooling=false
+    ports:
+      - "44329:8081"
+      - "44328:8080"
+    volumes:
+      - ./certs:/https:ro
+    depends_on:
+      db-migrator:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD-SHELL", "curl --fail --insecure --silent https://localhost:8081/health-status > /dev/null"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+    restart: unless-stopped
+    networks:
+      - orbit
+
+  react:
+    image: orbit-react:dev
+    container_name: orbit-react
+    build:
+      context: ../..
+      dockerfile: etc/docker/react.Dockerfile
+    ports:
+      - "5173:80"
+    volumes:
+      - ./dynamic-env.json:/usr/share/nginx/html/dynamic-env.json:ro
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget --quiet --tries=1 --spider http://localhost/ || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+    networks:
+      - orbit
+
+volumes:
+  postgres-data:
+    name: orbit-postgres-data
+
+networks:
+  orbit:
+    name: orbit-network
+    driver: bridge

@@ -1,0 +1,51 @@
+# Vertical delivery plan
+
+A slice produces one reviewable user outcome through the affected path: web/mobile UI, mobile working copy when applicable, API, domain behavior, PostgreSQL, and tests. The current layered ABP architecture remains authoritative even where the earlier Orbit prototype used a single project.
+
+## 0. Foundation
+
+**Outcome:** the layered ABP 10.4.1 backend, React web client, Expo mobile client, PostgreSQL/Docker runtime, agent skills, and product vocabulary form one runnable baseline.
+
+## 1. Authentication and owner boundary
+
+**Outcome:** web and mobile can authenticate against the same OpenIddict host, restore a session, sign out, and call a protected current-user endpoint.
+
+- Mobile uses Authorization Code with PKCE as a public client and stores tokens in platform secure storage.
+- The OpenIddict client is seeded idempotently with exact redirect URIs and no secret.
+- Protected API calls identify the same ABP user and reject unauthenticated access.
+- Tests cover client seeding and the current-user application boundary.
+
+## 2. Life areas
+
+**Outcome:** a signed-in user can list, create, rename, reorder, and archive the private areas of life they want to balance.
+
+- Backend ownership, normalized unique names, ordering, importance, archive rules, mutation-id idempotency, EF mapping, and permissions are authoritative.
+- Web exposes a permission-aware management screen.
+- Mobile maintains a SQLite working copy and queued mutations for local-first reads and safe retry.
+- Tests cover invariants, ownership, idempotency, application behavior, and focused UI behavior.
+
+## 3. Habits and versions
+
+**Outcome:** a user can create a habit inside an active life area with exactly one Full, Minimum, and Restart version.
+
+- Habit cadence, ownership, life-area membership, lifecycle, and version uniqueness are domain invariants.
+- Queries return a single aggregate contract containing all versions.
+- Web and mobile provide an editor and detail/list path.
+- Tests cover invalid configurations, cross-owner access, archived areas, persistence, and UI rendering.
+
+## 4. Scheduled occurrences and Today
+
+**Outcome:** due habit occurrences are materialized idempotently and shown in a calm Today view for the user's local date.
+
+- Occurrences have stable identity, owner, local date, time-zone context, planned/final windows, and uniqueness constraints.
+- The API exposes a bounded Today query and an explicit materialization command.
+- Web and mobile show life-area context, available versions, and loading/empty/error states.
+- Tests cover duplicate generation, ownership, ordering, local-date behavior, and rendering.
+
+## Later slices
+
+5. Completion and offline synchronization.
+6. Miss, same-day rescue, and recovery.
+7. Weekly Rhythm Score with explainable evidence.
+
+Infrastructure such as Redis, RabbitMQ, Aspire, or AI enters only with a slice that demonstrates the need.

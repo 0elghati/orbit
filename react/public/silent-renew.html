@@ -1,0 +1,108 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>Silent Renew</title>
+    <script src="https://cdn.jsdelivr.net/npm/oidc-client-ts@3.0.1/dist/browser/oidc-client-ts.min.js"></script>
+  </head>
+  <body>
+    <script>
+      ;(function () {
+        var storageKey = 'abp.oidc.silent-renew'
+        var storedConfig = {}
+
+        function redactAccessToken(value) {
+          try {
+            var user = JSON.parse(value)
+            if (!user.refresh_token) {
+              return null
+            }
+
+            delete user.access_token
+            return JSON.stringify(user)
+          } catch (_) {
+            return null
+          }
+        }
+
+        function createPersistentRefreshTokenUserStore(storageKeyPrefix) {
+          var memoryStore = {}
+
+          function getPersistentKey(key) {
+            return storageKeyPrefix + key
+          }
+
+          return {
+            set: function (key, value) {
+              memoryStore[key] = value
+              var redactedValue = redactAccessToken(value)
+              if (redactedValue) {
+                localStorage.setItem(getPersistentKey(key), redactedValue)
+              } else {
+                localStorage.removeItem(getPersistentKey(key))
+              }
+              return Promise.resolve()
+            },
+            get: function (key) {
+              return Promise.resolve(
+                memoryStore[key] || localStorage.getItem(getPersistentKey(key))
+              )
+            },
+            remove: function (key) {
+              var value =
+                memoryStore[key] || localStorage.getItem(getPersistentKey(key))
+              delete memoryStore[key]
+              localStorage.removeItem(getPersistentKey(key))
+              return Promise.resolve(value || null)
+            },
+            getAllKeys: function () {
+              var keys = Object.keys(memoryStore)
+              for (var i = 0; i < localStorage.length; i++) {
+                var key = localStorage.key(i)
+                if (key && key.indexOf(storageKeyPrefix) === 0) {
+                  keys.push(key.substring(storageKeyPrefix.length))
+                }
+              }
+              return Promise.resolve(Array.from(new Set(keys)))
+            },
+          }
+        }
+
+        try {
+          storedConfig = JSON.parse(localStorage.getItem(storageKey) || '{}')
+        } catch (_) {
+          storedConfig = {}
+        }
+
+        if (
+          !storedConfig.authority ||
+          !storedConfig.clientId ||
+          !storedConfig.redirectUri ||
+          !storedConfig.scope ||
+          !storedConfig.responseType ||
+          !storedConfig.userStoreStorageKeyPrefix
+        ) {
+          console.error('OIDC silent renew config is missing.')
+          return
+        }
+
+        var config = {
+          authority: storedConfig.authority,
+          client_id: storedConfig.clientId,
+          redirect_uri: storedConfig.redirectUri,
+          scope: storedConfig.scope,
+          response_type: storedConfig.responseType,
+          userStore: createPersistentRefreshTokenUserStore(
+            storedConfig.userStoreStorageKeyPrefix
+          ),
+        }
+
+        new Oidc.UserManager(config)
+          .signinSilentCallback()
+          .catch(function (error) {
+            console.error('OIDC silent renew failed.', error)
+          })
+      })()
+    </script>
+  </body>
+</html>
