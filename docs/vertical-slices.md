@@ -55,9 +55,20 @@ A slice produces one reviewable user outcome through the affected path: web/mobi
 - Pull-to-refresh and Sync now reconcile pending commands; tokens remain in secure storage rather than SQLite.
 - Tests cover domain transitions, idempotency, conflicting commands, owner isolation, historical snapshots, EF persistence, and web interaction. Mobile storage/native behavior is covered by type/configuration checks plus the physical-device smoke test in `docs/testing.md`.
 
+## 6. Guided First Orbit activation
+
+**Outcome:** a brand-new, non-technical user can move from sign-in to one meaningful Today action without learning Orbit's underlying resource model.
+
+- The flow guides one decision at a time: timezone, one life area, a concrete outcome, one default action, a realistic cadence, optional reminder intent, confirmation, and Today.
+- Basic habit creation requires only the default Full action; novice-facing copy describes the action rather than teaching the Full label.
+- **Add flexible versions** is an optional, benefit-led choice that reveals Minimum. Restart is introduced later by recovery context rather than required during first setup.
+- The habit/version model evolves so unavailable adaptive versions are genuinely absent or inactive, not fake user-authored values hidden only by the client.
+- Progress is resumable across web and mobile, repeated submissions are idempotent, and existing users receive a safe confirmation path.
+- The primary product measure is successful activation into a meaningful first Today state, not the number of records created.
+
 ## Later slices
 
-6. Miss, same-day rescue, and recovery.
-7. Weekly Rhythm Score with explainable evidence.
+7. Miss, same-day rescue, and recovery.
+8. Weekly Rhythm Score with explainable evidence.
 
 Infrastructure such as Redis, RabbitMQ, Aspire, or AI enters only with a slice that demonstrates the need.

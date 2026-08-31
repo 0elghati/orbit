@@ -5,10 +5,21 @@
 - **Status:** Proposed backlog; not scheduled.
 - **Priority:** Unassigned. The order in this document expresses product and technical dependencies, not priority relative to other Orbit work.
 - **Purpose:** Provide issue-ready requirements for turning Orbit's existing life-area, habit, and occurrence foundations into a connected onboarding, execution, recovery, reminder, and reflection workflow.
-- **Current baseline:** Authentication, owner-scoped life areas, habits with Full/Minimum/Restart versions, and read-only scheduled Today occurrences are implemented.
+- **Current baseline:** Authentication, owner-scoped life areas, habits with Full/Minimum/Restart versions, scheduled Today occurrences, actionable Full/Minimum completion, immutable completion evidence, and durable mobile offline synchronization are implemented. The remaining product is still presented too much like disconnected resource administration.
 - **Source:** Product direction discussed on 2026-08-31.
 
 This document is intentionally more detailed than a roadmap. Another agent should be able to create GitHub issues from it without inventing product behavior or changing the architecture.
+
+## Authoritative product direction added 2026-08-31
+
+- Design for a brand-new, non-technical user who should not need to understand Orbit's domain model before receiving value.
+- Prefer guided creation and contextual choices over blank forms and standalone management screens.
+- Basic habit creation asks for one clear default action. Full is the internal/product vocabulary for that action, but the novice-facing form does not need to teach the label.
+- Treat Minimum and Restart as adaptive behavior. They are hidden by default and become configurable through an approachable option such as **Add flexible versions**, not an unexplained **Advanced** checkbox.
+- When flexible versions are disabled, Today presents only the default action. It must not expose inactive Minimum or Restart controls merely because the persistence model contains version records.
+- Minimum becomes relevant when the user elects to prepare a smaller valid option. Restart is primarily introduced by recovery context after disruption, and may be configured then rather than during first creation.
+- Existing habits that already contain deliberately configured Minimum and Restart versions retain that behavior and are treated as flexible habits during migration.
+- Product delivery is expected to be predominantly user- and business-outcome work. Technical work belongs in a slice when that outcome depends on it or when it removes a concrete delivery or operational risk.
 
 ## Instructions for the GitHub issue author
 
@@ -29,7 +40,7 @@ Suggested issue labels appear on each candidate. If the repository uses differen
 
 ### Problem
 
-Orbit currently allows a user to create life areas and habits and to see scheduled occurrences. Those capabilities are technically connected by identifiers, but they feel like separate administration screens. Today shows Full, Minimum, and Restart definitions without letting the user act. There is no guided first-run journey, durable completion loop, recovery workflow, reminder behavior, or meaningful feedback.
+Orbit currently allows a user to create life areas and habits, see scheduled occurrences, and complete Full or Minimum from Today with mobile offline safety. Those capabilities are technically connected by identifiers, but the planning experience still feels like separate administration screens. There is no guided first-run journey, progressive disclosure of adaptive behavior, recovery workflow, reminder behavior, or meaningful feedback.
 
 The product should not make the user assemble a system from disconnected records. It should guide the user through a repeatable behavioral loop:
 
@@ -59,7 +70,7 @@ Web and mobile must share domain rules and application contracts, but they do no
 ### Product invariants
 
 - A miss never produces an accumulating backlog or a debt counter.
-- Full, Minimum, and Restart are all valid actions. The score must not punish a user for honestly choosing a smaller version.
+- For a flexible habit, Full, Minimum, and Restart are all valid actions. The score must not punish a user for honestly choosing a smaller version. A basic habit exposes only its default Full action.
 - Restart is primarily a recovery action and should be promoted by recovery context, not presented as an undifferentiated daily choice.
 - Today remains calm: one recommended action may be prominent, with valid alternatives available without equal visual weight.
 - Extra volume cannot be farmed for unlimited score or rewards. Credit is bounded by the user's declared commitments.
@@ -196,13 +207,13 @@ As a new user, I can identify what matters, choose a realistic commitment, confi
 ### Proposed journey
 
 1. Confirm timezone and week-start preference.
-2. Choose a small set of important life areas from suggestions or create custom areas.
-3. Set a good-enough weekly expectation for each selected area.
-4. Create at least one starter habit inside a selected life area.
-5. Define or confirm Full and Minimum versions; explain that Restart will support recovery after disruption.
-6. Choose cadence and preferred time.
-7. Choose whether to configure a reminder and quiet hours.
-8. Preview the first week and confirm the plan.
+2. Choose one important life area from approachable suggestions or create a custom area; offer additional areas only after the first commitment is coherent.
+3. Choose a concrete outcome or reason in plain language.
+4. Create one starter habit inside that life area by naming the default action.
+5. Optionally choose **Add flexible versions** and, only then, define a Minimum option. Explain Restart later in recovery context instead of requiring it here.
+6. Choose cadence and preferred time with a realistic recommendation.
+7. Choose whether to configure a reminder and quiet hours after the benefit is explained.
+8. Preview the first commitment and confirm the plan.
 9. Land on Today with a useful next step or an honest explanation of when the first occurrence will appear.
 
 Suggested defaults such as area names or habit examples are templates only. The user must confirm them before persistence.
@@ -214,7 +225,8 @@ Suggested defaults such as area names or habit examples are templates only. The 
 - Reuse existing Life Area and Habit application boundaries; extend them only where a coherent transactional command or weekly-target concept is needed.
 - Define the good-enough weekly expectation precisely before implementation. The model must support later score denominators without counting arbitrary activity volume.
 - Provide skip behavior only where the resulting plan remains valid.
-- Add contextual explanations for Full, Minimum, Restart, recovery, and no habit debt.
+- Add contextual explanations for flexible versions, recovery, and no habit debt at the moment each concept becomes useful; do not front-load the terminology.
+- Evolve the habit/version contract so Full remains required while Minimum and Restart can be unavailable until flexible or recovery behavior is enabled. Do not create fake user-authored alternatives solely to satisfy the current three-version invariant.
 - Route existing users with meaningful data through a migration/confirmation experience rather than forcing them to recreate their setup.
 - Ensure an empty or unscheduled result gives a corrective action, such as scheduling the first habit, instead of a dead end.
 
@@ -222,6 +234,8 @@ Suggested defaults such as area names or habit examples are templates only. The 
 
 - Favor one decision per step, short explanations, and visible progress.
 - Recommend a deliberately small first plan; do not encourage the user to fill every life area immediately.
+- Use plain action-oriented copy. Keep internal terms such as aggregate, version mode, cadence, and occurrence out of novice-facing screens.
+- Do not label flexible behavior merely as **Advanced**. Explain its benefit, keep it off by default, and allow it to be enabled later without recreating the habit.
 - Allow back navigation without duplicating life areas or habits.
 - Meet keyboard, screen-reader, contrast, dynamic-text, and touch-target requirements.
 - Localize all product copy through the existing localization mechanisms.
@@ -231,7 +245,7 @@ Suggested defaults such as area names or habit examples are templates only. The 
 
 - A new user can complete onboarding on either web or mobile and resume it on the other client.
 - Replaying a step cannot create duplicate life areas, habits, or occurrences.
-- At completion, the user has a valid timezone, at least one active life area, at least one valid habit with all required versions, and a schedule.
+- At completion, the user has a valid timezone, one active life area, one valid habit with a default Full action, and a schedule. Minimum is present only when flexible versions were enabled; Restart is not required during onboarding.
 - Completing onboarding records its version and completion instant.
 - The resulting Today state is meaningful for both a habit due today and a habit first due later.
 - Existing users with current life areas/habits are offered a safe confirmation path.
@@ -251,9 +265,13 @@ Suggested defaults such as area names or habit examples are templates only. The 
 - `CPE-01`.
 - Existing Life Area, Habit, occurrence materialization, and Today slices.
 
-### Product decisions to confirm in this issue
+### Product decisions confirmed for this issue
 
-- Recommended number of starting life areas. Default proposal: one to three, without a permanent hard cap.
+- Start with one life area and one habit. After the first commitment is coherent, the user may add more without a permanent hard cap.
+- Basic mode requires one default Full action. **Add flexible versions** is off by default; it reveals Minimum configuration. Restart is introduced and configured in recovery context.
+
+### Product decisions still to confirm in this issue
+
 - Whether good-enough weekly expectations belong to a life area, a habit, or a separate plan commitment. The decision must support explainable scoring.
 - Whether onboarding may create an occurrence for today when the selected cadence includes today, or only use normal occurrence materialization.
 
