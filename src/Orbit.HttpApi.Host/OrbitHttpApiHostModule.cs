@@ -82,6 +82,11 @@ public class OrbitHttpApiHostModule : AbpModule
             });
         });
 
+        PreConfigure<OpenIddictServerBuilder>(serverBuilder =>
+        {
+            serverBuilder.RequireProofKeyForCodeExchange();
+        });
+
         if (!hostingEnvironment.IsDevelopment())
         {
             PreConfigure<AbpOpenIddictAspNetCoreOptions>(options =>

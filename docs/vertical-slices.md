@@ -11,6 +11,7 @@ A slice produces one reviewable user outcome through the affected path: web/mobi
 **Outcome:** web and mobile can authenticate against the same OpenIddict host, restore a session, sign out, and call a protected current-user endpoint.
 
 - Mobile uses Authorization Code with PKCE as a public client and stores tokens in platform secure storage.
+- The native callback is `orbit://auth/callback`; use an Expo development build because Expo Go cannot register that application scheme.
 - The OpenIddict client is seeded idempotently with exact redirect URIs and no secret.
 - Protected API calls identify the same ABP user and reject unauthenticated access.
 - Tests cover client seeding and the current-user application boundary.

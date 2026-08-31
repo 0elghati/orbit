@@ -3,14 +3,11 @@ import { View, Text, Pressable, ScrollView, KeyboardAvoidingView, Platform } fro
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
 import { TextInput } from 'react-native-paper';
-import { useDispatch } from 'react-redux';
 
 import { LocalizationContext } from '../../contexts/LocalizationContext';
 import { useThemeColors } from '../../hooks';
 import { ThemedLogo, ValidationMessage } from '../../components';
-import { register, login } from '../../api/AccountAPI';
-import PersistentStorageActions from '../../store/actions/PersistentStorageActions';
-import AppActions from '../../store/actions/AppActions';
+import { register } from '../../api/AccountAPI';
 import type { RegisterScreenProps } from '../../navigators/types';
 
 const validationSchema = Yup.object().shape({
@@ -27,8 +24,6 @@ const validationSchema = Yup.object().shape({
 function RegisterScreen({ navigation }: RegisterScreenProps) {
   const { t } = useContext(LocalizationContext);
   const { primaryContainer } = useThemeColors();
-  const dispatch = useDispatch();
-
   const [hidePassword, setHidePassword] = useState(true);
   const [hidePasswordConfirm, setHidePasswordConfirm] = useState(true);
 
@@ -45,23 +40,7 @@ function RegisterScreen({ navigation }: RegisterScreenProps) {
           password: values.password,
         });
 
-        const response = await login({
-          username: values.userName,
-          password: values.password,
-        });
-
-        const expiresInMs = (response.expires_in ?? 0) * 1000;
-        dispatch(AppActions.setProfilePicture(''));
-        dispatch(
-          PersistentStorageActions.setToken({
-            token_type: response.token_type ?? 'Bearer',
-            access_token: response.access_token ?? '',
-            refresh_token: response.refresh_token ?? '',
-            expire_time: Date.now() + expiresInMs,
-            scope: response.scope ?? '',
-          }),
-        );
-        dispatch(AppActions.fetchAppConfigAsync({ showLoading: false }));
+        navigation.navigate('Login');
       } catch (error) {
         formik.setFieldError('password', 'AbpAccount::DefaultErrorMessage');
       }

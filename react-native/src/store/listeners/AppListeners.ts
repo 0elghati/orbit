@@ -5,8 +5,16 @@ import { loadTranslations } from '../../services/LocalizationService';
 import AppActions from '../actions/AppActions';
 import LoadingActions from '../actions/LoadingActions';
 import PersistentStorageActions from '../actions/PersistentStorageActions';
+import { saveToken } from '../../services/TokenStorageService';
 
 export const setupAppListeners = (listenerMiddleware: ListenerMiddlewareInstance) => {
+  listenerMiddleware.startListening({
+    actionCreator: PersistentStorageActions.setToken,
+    effect: async action => {
+      await saveToken(action.payload);
+    },
+  });
+
   listenerMiddleware.startListening({
     actionCreator: AppActions.fetchAppConfigAsync,
     effect: async (action, listenerApi) => {

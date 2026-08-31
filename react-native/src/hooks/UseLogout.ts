@@ -12,7 +12,7 @@ import type { BottomTabParamList } from '../navigators/types';
 import { CrossPlatformAlert } from '../utils/AlertPolyfill';
 
 const { oAuthConfig } = getEnvVars();
-const revocationEndpoint = `${oAuthConfig.issuer}/connect/revocat`;
+const revocationEndpoint = `${oAuthConfig.issuer}/connect/revocation`;
 
 
 const revokeToken = async (token: string, tokenTypeHint: 'access_token' | 'refresh_token') => {
@@ -65,24 +65,21 @@ export function useLogout() {
     try {
       const { isSuccess, isSuccessRefresh } = await fetchAndRevokeTokens(token);
 
-      if (isSuccess && isSuccessRefresh) {
-        dispatch(AppActions.setProfilePicture(''));
-        dispatch(
-          PersistentStorageActions.setToken({
-            token_type: '',
-            access_token: '',
-            refresh_token: '',
-            expire_time: 0,
-            scope: '',
-          }),
-        );
-        dispatch(AppActions.fetchAppConfigAsync({ showLoading: false }));
-        (navigation as { navigate: (name: keyof BottomTabParamList) => void }).navigate(
-          'HomeTab',
-        );
-      } else {
-        handleLogoutError(new Error('Token revocation failed'));
+      if (!isSuccess || !isSuccessRefresh) {
+        console.warn('The server could not revoke every token; the local session was still cleared.');
       }
+      dispatch(AppActions.setProfilePicture(''));
+      dispatch(
+        PersistentStorageActions.setToken({
+          token_type: '',
+          access_token: '',
+          refresh_token: '',
+          expire_time: 0,
+          scope: '',
+        }),
+      );
+      dispatch(AppActions.fetchAppConfigAsync({ showLoading: false }));
+      (navigation as { navigate: (name: keyof BottomTabParamList) => void }).navigate('HomeTab');
     } catch (error) {
       handleLogoutError(error);
     } finally {

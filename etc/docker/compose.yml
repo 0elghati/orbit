@@ -32,7 +32,8 @@ services:
       ConnectionStrings__Default: Host=postgres;Port=5432;Database=Orbit;User ID=orbit;Password=orbit-dev-password;Pooling=false
       OpenIddict__Applications__Orbit_App__RootUrl: http://localhost:5173
       OpenIddict__Applications__Orbit_AdminConsole__RootUrl: https://localhost:44329/admin-console
-      OpenIddict__Applications__Orbit_Mobile__RootUrl: orbit://
+      OpenIddict__Applications__Orbit_Mobile__RedirectUri: orbit://auth/callback
+      OpenIddict__Applications__Orbit_Mobile__PostLogoutRedirectUri: orbit://auth/logout
       OpenIddict__Applications__Orbit_Swagger__RootUrl: https://localhost:44329
     depends_on:
       postgres:

@@ -39,6 +39,8 @@ export default {
       'expo-font',
       'expo-splash-screen',
       'expo-status-bar',
+      'expo-secure-store',
+      'expo-web-browser',
       [
         'expo-image-picker',
         {

@@ -120,9 +120,10 @@ public class OpenIddictDataSeedContributor : OpenIddictDataSeedContributorBase, 
         var mobileClientId = configurationSection["Orbit_Mobile:ClientId"];
         if (!mobileClientId.IsNullOrWhiteSpace())
         {
-            var mobileClientRootUrl = (configurationSection["Orbit_Mobile:RootUrl"]
-                ?? throw new InvalidOperationException("OpenIddict:Applications:Orbit_Mobile:RootUrl is required."))
-                .Replace("_", "-");
+            var mobileRedirectUri = configurationSection["Orbit_Mobile:RedirectUri"]
+                ?? throw new InvalidOperationException("OpenIddict:Applications:Orbit_Mobile:RedirectUri is required.");
+            var mobilePostLogoutRedirectUri = configurationSection["Orbit_Mobile:PostLogoutRedirectUri"]
+                ?? throw new InvalidOperationException("OpenIddict:Applications:Orbit_Mobile:PostLogoutRedirectUri is required.");
             await CreateOrUpdateApplicationAsync(
                 applicationType: OpenIddictConstants.ApplicationTypes.Native,
                 name: mobileClientId!,
@@ -132,13 +133,11 @@ public class OpenIddictDataSeedContributor : OpenIddictDataSeedContributorBase, 
                 secret: null,
                 grantTypes: new List<string> {
                     OpenIddictConstants.GrantTypes.AuthorizationCode,
-                    OpenIddictConstants.GrantTypes.Password,
-                    OpenIddictConstants.GrantTypes.ClientCredentials,
                     OpenIddictConstants.GrantTypes.RefreshToken
                 },
                 scopes: commonScopes,
-                redirectUris: new List<string> { mobileClientRootUrl },
-                postLogoutRedirectUris: new List<string> { mobileClientRootUrl }
+                redirectUris: new List<string> { mobileRedirectUri },
+                postLogoutRedirectUris: new List<string> { mobilePostLogoutRedirectUri }
             );
         }
 

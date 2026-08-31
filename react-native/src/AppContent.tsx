@@ -9,6 +9,8 @@ import { LocalizationContext } from './contexts/LocalizationContext';
 import { loadTranslations } from './services/LocalizationService';
 import { languageSelector } from './store/selectors/AppSelectors';
 import AppActions from './store/actions/AppActions';
+import PersistentStorageActions from './store/actions/PersistentStorageActions';
+import { loadToken } from './services/TokenStorageService';
 import Loading from './components/Loading/Loading';
 
 import AppContainer from './AppContainer';
@@ -18,7 +20,20 @@ export default function AppContent() {
   const currentLocale = language?.cultureName || i18n.locale || 'en';
 
   useEffect(() => {
-    store.dispatch(AppActions.fetchAppConfigAsync({ showLoading: false }));
+    let mounted = true;
+
+    void loadToken().then(token => {
+      if (!mounted) return;
+
+      if (token) {
+        store.dispatch(PersistentStorageActions.setToken(token));
+      }
+      store.dispatch(AppActions.fetchAppConfigAsync({ showLoading: false }));
+    });
+
+    return () => {
+      mounted = false;
+    };
   }, []);
 
   useEffect(() => {

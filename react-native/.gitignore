@@ -21,6 +21,3 @@ tunnel-config.json
 # Local SSL proxy config
 localhost-key.pem
 localhost.pem
-
-# Yarn lock file
-yarn.lock

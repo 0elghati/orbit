@@ -4,24 +4,6 @@ import { getEnvVars } from '../../Environment';
 const { oAuthConfig, appName } = getEnvVars();
 const tokenUrl = `${oAuthConfig.issuer}/connect/token`;
 
-export const login = ({ username, password }: { username: string; password: string }) => {
-  const params = new URLSearchParams({
-    grant_type: 'password',
-    scope: oAuthConfig.scope,
-    username,
-    password,
-    client_id: oAuthConfig.clientId,
-  });
-  if (oAuthConfig.clientSecret) params.append('client_secret', oAuthConfig.clientSecret);
-
-  const data = params.toString();
-  return api
-    .post(tokenUrl, data, {
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    })
-    .then(({ data }) => data);
-};
-
 export const profilePictureById = (id: string) =>
   api.get(`/api/account/profile-picture/${id}`).then(({ data }) => data);
 
