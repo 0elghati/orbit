@@ -4,6 +4,7 @@ using Orbit.AppUsers;
 using Orbit.LifeAreas;
 using Orbit.Habits;
 using Orbit.Occurrences;
+using Orbit.FirstOrbit;
 using Volo.Abp.BackgroundJobs.EntityFrameworkCore;
 using Volo.Abp.BlobStoring.Database.EntityFrameworkCore;
 using Volo.Abp.Data;
@@ -41,6 +42,7 @@ public class OrbitDbContext :
     public DbSet<Habit> Habits { get; set; }
     public DbSet<HabitVersion> HabitVersions { get; set; }
     public DbSet<HabitOccurrence> HabitOccurrences { get; set; }
+    public DbSet<RhythmProfile> RhythmProfiles { get; set; }
 
     #region Entities from the modules
 
@@ -154,6 +156,21 @@ public class OrbitDbContext :
             b.HasIndex(x => new { x.ScopeId, x.OwnerId, x.CompletionClientMutationId }).IsUnique();
             b.HasOne<Habit>().WithMany().HasForeignKey(x => x.HabitId).OnDelete(DeleteBehavior.Restrict);
             b.HasOne<LifeArea>().WithMany().HasForeignKey(x => x.LifeAreaId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        builder.Entity<RhythmProfile>(b =>
+        {
+            b.ToTable(OrbitConsts.DbTablePrefix + "RhythmProfiles", OrbitConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.TimeZoneId).HasMaxLength(FirstOrbitConsts.MaxTimeZoneIdLength);
+            b.Property(x => x.LifeAreaName).HasMaxLength(LifeAreaConsts.MaxNameLength);
+            b.Property(x => x.Outcome).HasMaxLength(FirstOrbitConsts.MaxOutcomeLength);
+            b.Property(x => x.HabitName).HasMaxLength(HabitConsts.MaxNameLength);
+            b.Property(x => x.DefaultActionTitle).HasMaxLength(HabitConsts.MaxVersionTitleLength);
+            b.Property(x => x.MinimumActionTitle).HasMaxLength(HabitConsts.MaxVersionTitleLength);
+            b.HasIndex(x => new { x.ScopeId, x.OwnerId }).IsUnique();
+            b.HasIndex(x => new { x.ScopeId, x.Status, x.CurrentStep });
+            b.HasIndex(x => new { x.ScopeId, x.OwnerId, x.CompletionClientMutationId }).IsUnique();
         });
 
         //builder.Entity<YourEntity>(b =>

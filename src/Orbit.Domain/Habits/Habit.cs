@@ -35,12 +35,12 @@ public class Habit : FullAuditedAggregateRoot<Guid>, IMultiTenant
         Guid fullVersionId,
         string fullTitle,
         int fullTargetMinutes,
-        Guid minimumVersionId,
-        string minimumTitle,
-        int minimumTargetMinutes,
-        Guid restartVersionId,
-        string restartTitle,
-        int restartTargetMinutes)
+        Guid? minimumVersionId = null,
+        string? minimumTitle = null,
+        int? minimumTargetMinutes = null,
+        Guid? restartVersionId = null,
+        string? restartTitle = null,
+        int? restartTargetMinutes = null)
         : base(id)
     {
         TenantId = tenantId;
@@ -48,8 +48,8 @@ public class Habit : FullAuditedAggregateRoot<Guid>, IMultiTenant
         LifeAreaId = lifeAreaId;
         UpdateNameAndCadence(name, weekdayMask, preferredTime);
         _versions.Add(new HabitVersion(fullVersionId, id, HabitVersionMode.Full, fullTitle, fullTargetMinutes));
-        _versions.Add(new HabitVersion(minimumVersionId, id, HabitVersionMode.Minimum, minimumTitle, minimumTargetMinutes));
-        _versions.Add(new HabitVersion(restartVersionId, id, HabitVersionMode.Restart, restartTitle, restartTargetMinutes));
+        SetOptionalVersion(HabitVersionMode.Minimum, minimumVersionId, minimumTitle, minimumTargetMinutes);
+        SetOptionalVersion(HabitVersionMode.Restart, restartVersionId, restartTitle, restartTargetMinutes);
         EnsureVersionOrder();
     }
 
@@ -59,19 +59,18 @@ public class Habit : FullAuditedAggregateRoot<Guid>, IMultiTenant
         TimeOnly? preferredTime,
         string fullTitle,
         int fullTargetMinutes,
-        string minimumTitle,
-        int minimumTargetMinutes,
-        string restartTitle,
-        int restartTargetMinutes)
+        Guid minimumVersionId,
+        string? minimumTitle,
+        int? minimumTargetMinutes,
+        Guid restartVersionId,
+        string? restartTitle,
+        int? restartTargetMinutes)
     {
         EnsureVersionTargetIsValid(fullTargetMinutes);
-        EnsureVersionTargetIsValid(minimumTargetMinutes);
-        EnsureVersionTargetIsValid(restartTargetMinutes);
-        EnsureVersionOrder(fullTargetMinutes, minimumTargetMinutes, restartTargetMinutes);
         UpdateNameAndCadence(name, weekdayMask, preferredTime);
         GetVersion(HabitVersionMode.Full).Update(fullTitle, fullTargetMinutes);
-        GetVersion(HabitVersionMode.Minimum).Update(minimumTitle, minimumTargetMinutes);
-        GetVersion(HabitVersionMode.Restart).Update(restartTitle, restartTargetMinutes);
+        SetOptionalVersion(HabitVersionMode.Minimum, minimumVersionId, minimumTitle, minimumTargetMinutes);
+        SetOptionalVersion(HabitVersionMode.Restart, restartVersionId, restartTitle, restartTargetMinutes);
         EnsureVersionOrder();
     }
 
@@ -97,17 +96,47 @@ public class Habit : FullAuditedAggregateRoot<Guid>, IMultiTenant
 
     private HabitVersion GetVersion(HabitVersionMode mode) => _versions.Single(x => x.Mode == mode);
 
+    private void SetOptionalVersion(
+        HabitVersionMode mode,
+        Guid? newVersionId,
+        string? title,
+        int? targetMinutes)
+    {
+        if (string.IsNullOrWhiteSpace(title) && !targetMinutes.HasValue)
+        {
+            _versions.RemoveAll(x => x.Mode == mode);
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(title) || !targetMinutes.HasValue || !newVersionId.HasValue)
+        {
+            throw new BusinessException(OrbitDomainErrorCodes.HabitVersionDefinitionInvalid);
+        }
+
+        EnsureVersionTargetIsValid(targetMinutes.Value);
+        var version = _versions.SingleOrDefault(x => x.Mode == mode);
+        if (version == null)
+        {
+            _versions.Add(new HabitVersion(newVersionId.Value, Id, mode, title, targetMinutes.Value));
+        }
+        else
+        {
+            version.Update(title, targetMinutes.Value);
+        }
+    }
+
     private void EnsureVersionOrder()
     {
         var full = GetVersion(HabitVersionMode.Full).TargetMinutes;
-        var minimum = GetVersion(HabitVersionMode.Minimum).TargetMinutes;
-        var restart = GetVersion(HabitVersionMode.Restart).TargetMinutes;
+        var minimum = _versions.SingleOrDefault(x => x.Mode == HabitVersionMode.Minimum)?.TargetMinutes;
+        var restart = _versions.SingleOrDefault(x => x.Mode == HabitVersionMode.Restart)?.TargetMinutes;
         EnsureVersionOrder(full, minimum, restart);
     }
 
-    private static void EnsureVersionOrder(int full, int minimum, int restart)
+    private static void EnsureVersionOrder(int full, int? minimum, int? restart)
     {
-        if (full < minimum || minimum < restart)
+        if (minimum.HasValue && full < minimum.Value ||
+            restart.HasValue && (minimum ?? full) < restart.Value)
         {
             throw new BusinessException(OrbitDomainErrorCodes.HabitVersionOrderInvalid);
         }

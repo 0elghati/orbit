@@ -39,6 +39,22 @@ public abstract class HabitAppServiceTests<TStartupModule> : OrbitApplicationTes
     }
 
     [Fact]
+    public async Task Should_Create_A_Basic_Habit_With_Only_The_Default_Action()
+    {
+        var area = await CreateLifeAreaAsync();
+        var input = CreateInput(area.Id);
+        input.MinimumTitle = null;
+        input.MinimumTargetMinutes = null;
+        input.RestartTitle = null;
+        input.RestartTargetMinutes = null;
+
+        var habit = await _habitService.CreateAsync(input);
+
+        habit.Versions.Count.ShouldBe(1);
+        habit.Versions.Single().Mode.ShouldBe(HabitVersionMode.Full);
+    }
+
+    [Fact]
     public async Task Should_Reject_An_Archived_Life_Area()
     {
         var area = await CreateLifeAreaAsync();

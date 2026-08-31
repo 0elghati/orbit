@@ -34,8 +34,8 @@ public class HabitAppService : OrbitAppService, IHabitAppService
         var habit = await _manager.CreateAsync(
             CurrentTenant.Id, ownerId, input.LifeAreaId, input.Name, input.WeekdayMask, input.PreferredTime,
             new HabitVersionDefinition(input.FullTitle, input.FullTargetMinutes),
-            new HabitVersionDefinition(input.MinimumTitle, input.MinimumTargetMinutes),
-            new HabitVersionDefinition(input.RestartTitle, input.RestartTargetMinutes));
+            ToDefinition(input.MinimumTitle, input.MinimumTargetMinutes),
+            ToDefinition(input.RestartTitle, input.RestartTargetMinutes));
         await _repository.InsertAsync(habit, autoSave: true);
         return Map(habit);
     }
@@ -51,8 +51,8 @@ public class HabitAppService : OrbitAppService, IHabitAppService
         habit.Update(
             input.Name, input.WeekdayMask, input.PreferredTime,
             input.FullTitle, input.FullTargetMinutes,
-            input.MinimumTitle, input.MinimumTargetMinutes,
-            input.RestartTitle, input.RestartTargetMinutes);
+            GuidGenerator.Create(), input.MinimumTitle, input.MinimumTargetMinutes,
+            GuidGenerator.Create(), input.RestartTitle, input.RestartTargetMinutes);
         await _repository.UpdateAsync(habit, autoSave: true);
         return Map(habit);
     }
@@ -98,4 +98,11 @@ public class HabitAppService : OrbitAppService, IHabitAppService
             TargetMinutes = x.TargetMinutes
         }).ToList()
     };
+
+    private static HabitVersionDefinition? ToDefinition(string? title, int? targetMinutes)
+    {
+        return string.IsNullOrWhiteSpace(title) || !targetMinutes.HasValue
+            ? null
+            : new HabitVersionDefinition(title, targetMinutes.Value);
+    }
 }

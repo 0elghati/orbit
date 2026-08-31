@@ -25,15 +25,15 @@ public class HabitManager : DomainService
         int weekdayMask,
         TimeOnly? preferredTime,
         HabitVersionDefinition full,
-        HabitVersionDefinition minimum,
-        HabitVersionDefinition restart)
+        HabitVersionDefinition? minimum = null,
+        HabitVersionDefinition? restart = null)
     {
         await EnsureLifeAreaIsAvailableAsync(lifeAreaId, ownerId);
         return new Habit(
             GuidGenerator.Create(), tenantId, ownerId, lifeAreaId, name, weekdayMask, preferredTime,
             GuidGenerator.Create(), full.Title, full.TargetMinutes,
-            GuidGenerator.Create(), minimum.Title, minimum.TargetMinutes,
-            GuidGenerator.Create(), restart.Title, restart.TargetMinutes);
+            minimum == null ? null : GuidGenerator.Create(), minimum?.Title, minimum?.TargetMinutes,
+            restart == null ? null : GuidGenerator.Create(), restart?.Title, restart?.TargetMinutes);
     }
 
     public async Task EnsureLifeAreaIsAvailableAsync(Guid lifeAreaId, Guid ownerId)
