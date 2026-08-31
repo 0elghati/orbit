@@ -16,7 +16,28 @@ export interface TodayItemDto {
   timeZoneId: string
   plannedLocalTime?: string | null
   plannedAtUtc?: string | null
+  status: number
+  completion?: OccurrenceCompletionDto | null
   versions: HabitVersionDto[]
+}
+
+export interface OccurrenceCompletionDto {
+  occurrenceId: string
+  habitVersionId: string
+  versionMode: number
+  versionTitle: string
+  targetMinutes: number
+  completedAtUtc: string
+  completedLocalDate: string
+  timeZoneId: string
+  clientMutationId: string
+}
+
+export interface CompleteOccurrenceInput {
+  habitVersionId: string
+  clientMutationId: string
+  completedAt: string
+  timeZoneId: string
 }
 
 export interface TodayDto extends TodayInput {
@@ -29,6 +50,12 @@ export function materializeToday(input: TodayInput) {
 
 export function getToday(input: TodayInput) {
   return api.get<TodayDto>('/app/today', { params: input }).then((response) => response.data)
+}
+
+export function completeOccurrence(id: string, input: CompleteOccurrenceInput) {
+  return api
+    .post<OccurrenceCompletionDto>(`/app/today/${id}/complete`, input)
+    .then((response) => response.data)
 }
 
 export function getLocalTodayInput(date = new Date()): TodayInput {

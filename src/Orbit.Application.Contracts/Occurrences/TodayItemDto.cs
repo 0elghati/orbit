@@ -15,5 +15,7 @@ public class TodayItemDto : EntityDto<Guid>
     public string TimeZoneId { get; set; } = null!;
     public TimeOnly? PlannedLocalTime { get; set; }
     public DateTime? PlannedAtUtc { get; set; }
+    public HabitOccurrenceStatus Status { get; set; }
+    public OccurrenceCompletionDto? Completion { get; set; }
     public List<HabitVersionDto> Versions { get; set; } = [];
 }

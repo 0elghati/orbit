@@ -46,6 +46,7 @@ export default {
       'expo-splash-screen',
       'expo-status-bar',
       'expo-secure-store',
+      'expo-sqlite',
       'expo-web-browser',
       [
         'expo-image-picker',

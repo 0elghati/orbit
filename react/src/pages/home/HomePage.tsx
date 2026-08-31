@@ -2,12 +2,23 @@ import { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { useAuth } from '@/lib/auth/AuthContext'
-import { getLocalTodayInput, getToday, materializeToday, type TodayDto } from '@/lib/api/today'
+import {
+  completeOccurrence,
+  getLocalTodayInput,
+  getToday,
+  materializeToday,
+  type OccurrenceCompletionDto,
+  type TodayDto,
+  type TodayItemDto,
+} from '@/lib/api/today'
+import type { HabitVersionDto } from '@/lib/api/habits'
 
 export function HomePage() {
   const { isAuthenticated, navigateToLogin } = useAuth()
   const [today, setToday] = useState<TodayDto | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [pendingOccurrenceId, setPendingOccurrenceId] = useState<string | null>(null)
+  const [actionErrors, setActionErrors] = useState<Record<string, string>>({})
 
   useEffect(() => {
     if (!isAuthenticated) return
@@ -19,6 +30,38 @@ export function HomePage() {
       .catch(() => { if (active) setError('Today could not be loaded. Try again in a moment.') })
     return () => { active = false }
   }, [isAuthenticated])
+
+  async function complete(item: TodayItemDto, version: HabitVersionDto) {
+    if (!today || pendingOccurrenceId) return
+
+    setPendingOccurrenceId(item.id)
+    setActionErrors(current => ({ ...current, [item.id]: '' }))
+    try {
+      const completion = await completeOccurrence(item.id, {
+        habitVersionId: version.id,
+        clientMutationId: globalThis.crypto.randomUUID(),
+        completedAt: new Date().toISOString(),
+        timeZoneId: today.timeZoneId,
+      })
+      applyCompletion(item.id, completion)
+    } catch {
+      setActionErrors(current => ({
+        ...current,
+        [item.id]: 'This action could not be recorded. Please try again.',
+      }))
+    } finally {
+      setPendingOccurrenceId(null)
+    }
+  }
+
+  function applyCompletion(occurrenceId: string, completion: OccurrenceCompletionDto) {
+    setToday(current => current ? {
+      ...current,
+      items: current.items.map(item => item.id === occurrenceId
+        ? { ...item, status: 2, completion }
+        : item),
+    } : current)
+  }
 
   if (!isAuthenticated) {
     return (
@@ -55,18 +98,63 @@ export function HomePage() {
                 <span className="text-sm text-muted-foreground">{item.plannedLocalTime?.slice(0, 5) ?? 'Any time'}</span>
               </div>
             </CardHeader>
-            <CardContent className="grid gap-2 md:grid-cols-3">
-              {item.versions.map(version => (
-                <div key={version.id} className="rounded-lg border p-3">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{['', 'Full', 'Minimum', 'Restart'][version.mode]}</p>
-                  <p className="mt-1 font-medium">{version.title}</p>
-                  <p className="mt-1 text-sm text-muted-foreground">{version.targetMinutes} min</p>
+            <CardContent>
+              {item.status === 2 && item.completion ? (
+                <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-4">
+                  <p className="font-semibold text-emerald-700 dark:text-emerald-300">Done with {['', 'Full', 'Minimum', 'Restart'][item.completion.versionMode]}</p>
+                  <p className="mt-1 text-sm text-muted-foreground">{item.completion.versionTitle} · {item.completion.targetMinutes} min</p>
                 </div>
-              ))}
+              ) : (
+                <TodayActions
+                  item={item}
+                  disabled={pendingOccurrenceId !== null}
+                  pending={pendingOccurrenceId === item.id}
+                  error={actionErrors[item.id]}
+                  onComplete={complete}
+                />
+              )}
             </CardContent>
           </Card>
         ))}
       </div>
+    </div>
+  )
+}
+
+function TodayActions({
+  item,
+  disabled,
+  pending,
+  error,
+  onComplete,
+}: {
+  item: TodayItemDto
+  disabled: boolean
+  pending: boolean
+  error?: string
+  onComplete: (item: TodayItemDto, version: HabitVersionDto) => Promise<void>
+}) {
+  const full = item.versions.find(version => version.mode === 1)
+  const minimum = item.versions.find(version => version.mode === 2)
+  const restart = item.versions.find(version => version.mode === 3)
+
+  return (
+    <div className="space-y-3">
+      <div className="grid gap-3 sm:grid-cols-2">
+        {full ? (
+          <Button disabled={disabled} onClick={() => void onComplete(item, full)}>
+            {pending ? 'Recording…' : `Complete Full · ${full.targetMinutes} min`}
+          </Button>
+        ) : null}
+        {minimum ? (
+          <Button variant="outline" disabled={disabled} onClick={() => void onComplete(item, minimum)}>
+            Do Minimum · {minimum.targetMinutes} min
+          </Button>
+        ) : null}
+      </div>
+      {minimum ? <p className="text-sm text-muted-foreground">Minimum is a complete, valid win: {minimum.title}</p> : null}
+      {restart ? <p className="text-xs text-muted-foreground">Restart is reserved for returning after disruption: {restart.title}</p> : null}
+      {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
     </div>
   )
 }

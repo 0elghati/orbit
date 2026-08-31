@@ -10,4 +10,7 @@ public static class OrbitDomainErrorCodes
     public const string HabitVersionTargetInvalid = "Orbit:Habits:VersionTargetInvalid";
     public const string HabitVersionOrderInvalid = "Orbit:Habits:VersionOrderInvalid";
     public const string OccurrenceTimeZoneInvalid = "Orbit:Occurrences:TimeZoneInvalid";
+    public const string OccurrenceAlreadyCompleted = "Orbit:Occurrences:AlreadyCompleted";
+    public const string OccurrenceCompletionMutationConflict = "Orbit:Occurrences:CompletionMutationConflict";
+    public const string OccurrenceHabitVersionUnavailable = "Orbit:Occurrences:HabitVersionUnavailable";
 }

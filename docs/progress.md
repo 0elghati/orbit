@@ -9,7 +9,7 @@ Last updated: 2026-08-31
 | 2. Life areas | **Done** | Owner/tenant-scoped aggregate, normalized uniqueness, archive/restore, ordering/importance, PostgreSQL migration, web/mobile management, and domain/integration/UI tests. |
 | 3. Habits and versions | **Done** | Owner-scoped habit aggregate, active-area enforcement, weekly cadence, exactly one Full/Minimum/Restart version, API, migration, web/mobile editors, and domain/integration/UI tests. |
 | 4. Scheduled occurrences and Today | **Done** | Owner/date uniqueness, explicit local date and time-zone materialization, 100-item bounded query, PostgreSQL migration, calm web/mobile Today views, and idempotency/time-zone/UI tests. |
-| 5. Completion and offline synchronization | Pending | Requires stable occurrence identity. |
+| 5. Completion and offline synchronization | **Done** | Scheduled/Completed aggregate transition, historical version evidence, owner-scoped idempotent completion API, PostgreSQL migration, actionable web/mobile Today, SQLite Today cache and completion outbox, integration/UI tests, and Expo native configuration. |
 | 6. Miss, rescue, and recovery | Pending | Requires completion transitions. |
 | 7. Weekly Rhythm Score | Pending | Requires trustworthy occurrence evidence. |
 

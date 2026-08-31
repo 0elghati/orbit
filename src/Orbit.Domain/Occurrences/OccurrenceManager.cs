@@ -62,6 +62,41 @@ public class OccurrenceManager : DomainService
         }
     }
 
+    public void Complete(
+        HabitOccurrence occurrence,
+        Habit habit,
+        Guid habitVersionId,
+        Guid clientMutationId,
+        DateTimeOffset completedAt,
+        string completionTimeZoneId)
+    {
+        if (occurrence.HabitId != habit.Id || occurrence.OwnerId != habit.OwnerId)
+        {
+            throw new BusinessException(OrbitDomainErrorCodes.OccurrenceHabitVersionUnavailable);
+        }
+
+        var version = habit.Versions.SingleOrDefault(x => x.Id == habitVersionId);
+        if (version == null)
+        {
+            throw new BusinessException(OrbitDomainErrorCodes.OccurrenceHabitVersionUnavailable);
+        }
+
+        var timeZone = GetTimeZone(completionTimeZoneId);
+        var completedAtUtc = completedAt.UtcDateTime;
+        var completedLocalDate = DateOnly.FromDateTime(
+            TimeZoneInfo.ConvertTimeFromUtc(completedAtUtc, timeZone));
+
+        occurrence.Complete(
+            version.Id,
+            version.Mode,
+            version.Title,
+            version.TargetMinutes,
+            clientMutationId,
+            completedAtUtc,
+            completedLocalDate,
+            completionTimeZoneId);
+    }
+
     private static TimeZoneInfo GetTimeZone(string timeZoneId)
     {
         try

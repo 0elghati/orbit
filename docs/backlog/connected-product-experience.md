@@ -13,7 +13,7 @@ This document is intentionally more detailed than a roadmap. Another agent shoul
 ## Instructions for the GitHub issue author
 
 1. Create one tracking epic from **Epic: Connected Orbit experience**.
-2. Create one issue from each `CPE-*` issue candidate below. Preserve the proposed title, outcome, scope, acceptance criteria, dependencies, and non-goals.
+2. Create one issue from each `CPE-*` issue candidate below that is not already delivered. Narrow partially delivered candidates to their explicitly remaining behavior. Preserve the proposed title, outcome, scope, acceptance criteria, dependencies, and non-goals that still apply.
 3. Link the issues from the epic using a task list or the repository's supported parent/child mechanism.
 4. Do not assign a priority, milestone, sprint, or delivery date unless a product owner makes that decision separately.
 5. Preserve vertical slices. Do not automatically split each candidate into backend, web, and mobile issues; use implementation checklists inside the issue unless independent delivery is genuinely possible.
@@ -330,6 +330,8 @@ As a user, I can see whether each important life area has a realistic rhythm and
 
 **Suggested labels:** `feature`, `backend`, `web`, `mobile`, `database`, `testing`, `backlog`
 
+**Delivery note (2026-08-31):** Slice 5 now delivers the Scheduled/Completed transition, historical version snapshot, owner-scoped idempotent completion command, actionable Full/Minimum web and mobile UI, and cross-client authoritative evidence. A future issue generated from this candidate should be narrowed to remaining behavior such as undo/correction policy and richer context-driven recommendation, not recreate the delivered completion path.
+
 ### Outcome
 
 A user can perform the central Orbit action: complete a scheduled occurrence with the habit version that fits the day, then see that action reflected consistently.
@@ -404,6 +406,8 @@ As a user, I can record what I actually did from Today, safely retry the action,
 ## CPE-05 — Persist and reconcile mobile completion commands offline
 
 **Suggested labels:** `feature`, `mobile`, `backend`, `offline`, `data-integrity`, `backlog`
+
+**Delivery note (2026-08-31):** Slice 5 now delivers a user-scoped SQLite Today cache and completion outbox, durable optimistic state, same-mutation replay, retry/permanent-failure states, manual reconciliation, and secure separation from tokens. Do not create a duplicate feature issue. Retain only validation hardening or broader synchronization behavior if later evidence identifies a concrete gap.
 
 ### Outcome
 

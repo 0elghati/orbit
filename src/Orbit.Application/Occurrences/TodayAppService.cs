@@ -6,7 +6,9 @@ using Microsoft.AspNetCore.Authorization;
 using Orbit.Habits;
 using Orbit.LifeAreas;
 using Volo.Abp.Domain.Repositories;
+using Volo.Abp.Domain.Entities;
 using Volo.Abp.Users;
+using Volo.Abp;
 
 namespace Orbit.Occurrences;
 
@@ -33,6 +35,41 @@ public class TodayAppService : OrbitAppService, ITodayAppService
     public Task MaterializeAsync(TodayInput input)
     {
         return _manager.MaterializeAsync(CurrentTenant.Id, CurrentUser.GetId(), input.LocalDate, input.TimeZoneId);
+    }
+
+    public async Task<OccurrenceCompletionDto> CompleteAsync(Guid id, CompleteOccurrenceDto input)
+    {
+        var ownerId = CurrentUser.GetId();
+        var query = await _occurrenceRepository.GetQueryableAsync();
+        var existingMutation = await AsyncExecuter.FirstOrDefaultAsync(query.Where(x =>
+            x.OwnerId == ownerId && x.CompletionClientMutationId == input.ClientMutationId));
+        if (existingMutation != null)
+        {
+            if (existingMutation.Id != id ||
+                existingMutation.CompletedHabitVersionId != input.HabitVersionId)
+            {
+                throw new BusinessException(OrbitDomainErrorCodes.OccurrenceCompletionMutationConflict);
+            }
+
+            return MapCompletion(existingMutation)
+                ?? throw new BusinessException(OrbitDomainErrorCodes.OccurrenceCompletionMutationConflict);
+        }
+
+        var occurrence = await AsyncExecuter.FirstOrDefaultAsync(query.Where(x =>
+            x.Id == id && x.OwnerId == ownerId))
+            ?? throw new EntityNotFoundException(typeof(HabitOccurrence), id);
+        var habit = await _habitRepository.FindForOwnerAsync(occurrence.HabitId, ownerId)
+            ?? throw new EntityNotFoundException(typeof(Habit), occurrence.HabitId);
+
+        _manager.Complete(
+            occurrence,
+            habit,
+            input.HabitVersionId,
+            input.ClientMutationId,
+            input.CompletedAt,
+            input.TimeZoneId);
+        await _occurrenceRepository.UpdateAsync(occurrence, autoSave: true);
+        return MapCompletion(occurrence)!;
     }
 
     public async Task<TodayDto> GetAsync(TodayInput input)
@@ -72,6 +109,8 @@ public class TodayAppService : OrbitAppService, ITodayAppService
                 TimeZoneId = occurrence.TimeZoneId,
                 PlannedLocalTime = occurrence.PlannedLocalTime,
                 PlannedAtUtc = occurrence.PlannedAtUtc,
+                Status = occurrence.Status,
+                Completion = MapCompletion(occurrence),
                 Versions = habit.Versions.OrderBy(x => x.Mode).Select(x => new HabitVersionDto
                 {
                     Id = x.Id,
@@ -91,6 +130,35 @@ public class TodayAppService : OrbitAppService, ITodayAppService
                 .ThenBy(x => x.HabitName)
                 .Take(100)
                 .ToList()
+        };
+    }
+
+    private static OccurrenceCompletionDto? MapCompletion(HabitOccurrence occurrence)
+    {
+        if (occurrence.Status != HabitOccurrenceStatus.Completed ||
+            !occurrence.CompletedHabitVersionId.HasValue ||
+            !occurrence.CompletedVersionMode.HasValue ||
+            occurrence.CompletedVersionTitle == null ||
+            !occurrence.CompletedTargetMinutes.HasValue ||
+            !occurrence.CompletedAtUtc.HasValue ||
+            !occurrence.CompletedLocalDate.HasValue ||
+            occurrence.CompletionTimeZoneId == null ||
+            !occurrence.CompletionClientMutationId.HasValue)
+        {
+            return null;
+        }
+
+        return new OccurrenceCompletionDto
+        {
+            OccurrenceId = occurrence.Id,
+            HabitVersionId = occurrence.CompletedHabitVersionId.Value,
+            VersionMode = occurrence.CompletedVersionMode.Value,
+            VersionTitle = occurrence.CompletedVersionTitle,
+            TargetMinutes = occurrence.CompletedTargetMinutes.Value,
+            CompletedAtUtc = occurrence.CompletedAtUtc.Value,
+            CompletedLocalDate = occurrence.CompletedLocalDate.Value,
+            TimeZoneId = occurrence.CompletionTimeZoneId,
+            ClientMutationId = occurrence.CompletionClientMutationId.Value
         };
     }
 }

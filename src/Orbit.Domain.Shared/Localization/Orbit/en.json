@@ -46,6 +46,9 @@
     "Orbit:Habits:WeekdayMaskInvalid": "Choose at least one weekday.",
     "Orbit:Habits:VersionTargetInvalid": "Version minutes must be between 1 and 1440.",
     "Orbit:Habits:VersionOrderInvalid": "Full minutes must be at least Minimum minutes, and Minimum must be at least Restart.",
-    "Orbit:Occurrences:TimeZoneInvalid": "The time zone '{TimeZoneId}' is not recognized."
+    "Orbit:Occurrences:TimeZoneInvalid": "The time zone '{TimeZoneId}' is not recognized.",
+    "Orbit:Occurrences:AlreadyCompleted": "This occurrence has already been completed.",
+    "Orbit:Occurrences:CompletionMutationConflict": "This completion command conflicts with an action that was already recorded.",
+    "Orbit:Occurrences:HabitVersionUnavailable": "Choose a version that belongs to this habit."
   }
 }

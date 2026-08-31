@@ -22,7 +22,7 @@ A slice produces one reviewable user outcome through the affected path: web/mobi
 
 - Backend ownership, normalized unique names, ordering, importance, archive rules, mutation-id idempotency, EF mapping, and permissions are authoritative.
 - Web exposes a permission-aware management screen.
-- Web and mobile expose the same owner-scoped management workflow. Durable offline mutation replay is reserved for the later synchronization slice.
+- Web and mobile expose the same owner-scoped management workflow. The Slice 5 outbox is intentionally completion-specific; offline replay for life-area management remains outside its scope.
 - Tests cover invariants, ownership, idempotency, application behavior, and focused UI behavior.
 
 ## 3. Habits and versions
@@ -43,9 +43,20 @@ A slice produces one reviewable user outcome through the affected path: web/mobi
 - Web and mobile show life-area context, available versions, and loading/empty/error states.
 - Tests cover duplicate generation, ownership, ordering, local-date behavior, and rendering.
 
+## 5. Completion and offline synchronization
+
+**Outcome:** a user can complete a scheduled occurrence with the Full or Minimum version that fits today, and mobile intent remains durable when connectivity is unavailable.
+
+- The occurrence aggregate owns an explicit Scheduled/Completed lifecycle and snapshots the selected version, completion instant, local date, timezone, and client mutation ID.
+- The completion command is owner-scoped, safe to retry, rejects conflicting mutations, and preserves historical evidence when a habit version is edited later.
+- Today returns authoritative completion evidence and replaces disconnected version cards with clear Full and Minimum actions. Restart remains visible as a recovery concept but is not promoted before the recovery slice exists.
+- Web applies the accepted server result immediately and shows retryable action errors.
+- Mobile caches the bounded Today projection in SQLite, writes completion intent to a user-scoped outbox before updating the UI, replays the same mutation ID, and distinguishes pending from needs-attention commands.
+- Pull-to-refresh and Sync now reconcile pending commands; tokens remain in secure storage rather than SQLite.
+- Tests cover domain transitions, idempotency, conflicting commands, owner isolation, historical snapshots, EF persistence, and web interaction. Mobile storage/native behavior is covered by type/configuration checks plus the physical-device smoke test in `docs/testing.md`.
+
 ## Later slices
 
-5. Completion and offline synchronization.
 6. Miss, same-day rescue, and recovery.
 7. Weekly Rhythm Score with explainable evidence.
 

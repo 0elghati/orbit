@@ -287,6 +287,32 @@ namespace Orbit.Migrations
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid");
 
+                    b.Property<DateTime?>("CompletedAtUtc")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<Guid?>("CompletedHabitVersionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateOnly?>("CompletedLocalDate")
+                        .HasColumnType("date");
+
+                    b.Property<int?>("CompletedTargetMinutes")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("CompletedVersionMode")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("CompletedVersionTitle")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.Property<Guid?>("CompletionClientMutationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("CompletionTimeZoneId")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
                     b.Property<string>("ConcurrencyStamp")
                         .IsConcurrencyToken()
                         .IsRequired()
@@ -350,6 +376,11 @@ namespace Orbit.Migrations
                     b.Property<Guid>("ScopeId")
                         .HasColumnType("uuid");
 
+                    b.Property<int>("Status")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(1);
+
                     b.Property<Guid?>("TenantId")
                         .HasColumnType("uuid")
                         .HasColumnName("TenantId");
@@ -364,6 +395,9 @@ namespace Orbit.Migrations
                     b.HasIndex("HabitId");
 
                     b.HasIndex("LifeAreaId");
+
+                    b.HasIndex("ScopeId", "OwnerId", "CompletionClientMutationId")
+                        .IsUnique();
 
                     b.HasIndex("ScopeId", "OwnerId", "LocalDate");
 

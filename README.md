@@ -58,15 +58,24 @@ See [`etc/docker/README.md`](etc/docker/README.md) for the container layout.
 
 ## Run on an Android phone
 
-The mobile app is deliberately not containerized. Keep the Docker web stack running and connect the phone and computer to the same network. Mobile authentication uses the `orbit://auth/callback` application scheme, so Expo Go is not supported; install an Orbit development build once:
+The mobile app is deliberately not containerized. Keep the Docker web stack running, connect the phone and computer to the same network, and connect the phone through ADB. Mobile authentication uses the `orbit://auth/callback` application scheme and completion synchronization uses native SQLite, so Expo Go is not supported.
+
+Build and install the development client locally after cloning or whenever native dependencies change:
 
 ```powershell
 Set-Location .\react-native
-npx eas-cli@latest login
-yarn build:android:development
+$env:ANDROID_HOME = "$PWD\.expo\android-sdk" # or your installed Android SDK
+$env:ANDROID_SDK_ROOT = $env:ANDROID_HOME
+$env:Path = "$env:ANDROID_HOME\platform-tools;$env:Path"
+$env:EXPO_PUBLIC_API_URL = "http://<computer-lan-ip>:44328"
+$env:EXPO_PUBLIC_APP_URL = "orbit://auth/callback"
+adb devices
+yarn android --device <adb-device-or-model> --no-bundler
 ```
 
-Install the returned build on the phone. For each development session, run from the repository root:
+The generated `react-native/android/` and `react-native/ios/` projects are local Continuous Native Generation output and are intentionally ignored. `app.config.js` and Expo config plugins remain authoritative.
+
+For each later JavaScript development session, run from the repository root:
 
 From the repository root:
 
