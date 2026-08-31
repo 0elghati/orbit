@@ -35,25 +35,19 @@ The .NET solution intentionally contains base test assemblies with no directly d
 
 ## Android smoke test
 
-Expo Go cannot receive Orbit's custom PKCE callback. Completion synchronization also uses the native `expo-sqlite` module. Build and install the development client locally after cloning or after native dependencies change:
+Expo Go cannot receive Orbit's custom PKCE callback. Completion synchronization also uses the native `expo-sqlite` module. From the repository root, build and install the development client locally after cloning or after native dependency or Expo plugin changes:
 
 ```powershell
-Set-Location .\react-native
-$env:ANDROID_HOME = "$PWD\.expo\android-sdk" # or your installed Android SDK
-$env:ANDROID_SDK_ROOT = $env:ANDROID_HOME
-$env:Path = "$env:ANDROID_HOME\platform-tools;$env:Path"
-$env:EXPO_PUBLIC_API_URL = "http://<computer-lan-ip>:44328"
-$env:EXPO_PUBLIC_APP_URL = "orbit://auth/callback"
-yarn android --device <adb-device-or-model> --no-bundler
+.\react-native\run-mobile.ps1 -RebuildNative
 ```
 
-Then keep the Docker stack running and start Metro from the repository root:
+For ordinary JavaScript or TypeScript sessions, keep the Docker stack running and start Metro without rebuilding:
 
 ```powershell
 .\react-native\run-mobile.ps1
 ```
 
-Open the installed Orbit development build, connect it to Metro, and repeat the life-area, habit, and Today flow. The script accepts `-ApiUrl http://<lan-ip>:44328` if automatic network selection is wrong.
+The script detects the wireless ADB phone, verifies the LAN API, establishes the Metro bridge, and opens Orbit directly. Repeat the life-area, habit, and Today flow. It accepts `-ApiUrl http://<lan-ip>:44328` if automatic network selection is wrong and `-Device <serial-or-model>` when multiple phones are connected.
 
 To verify durable completion behavior:
 

@@ -60,35 +60,34 @@ See [`etc/docker/README.md`](etc/docker/README.md) for the container layout.
 
 The mobile app is deliberately not containerized. Keep the Docker web stack running, connect the phone and computer to the same network, and connect the phone through ADB. Mobile authentication uses the `orbit://auth/callback` application scheme and completion synchronization uses native SQLite, so Expo Go is not supported.
 
-Build and install the development client locally after cloning or whenever native dependencies change:
+Build and install the development client locally after cloning or whenever native dependencies or Expo config plugins change:
 
 ```powershell
-Set-Location .\react-native
-$env:ANDROID_HOME = "$PWD\.expo\android-sdk" # or your installed Android SDK
-$env:ANDROID_SDK_ROOT = $env:ANDROID_HOME
-$env:Path = "$env:ANDROID_HOME\platform-tools;$env:Path"
-$env:EXPO_PUBLIC_API_URL = "http://<computer-lan-ip>:44328"
-$env:EXPO_PUBLIC_APP_URL = "orbit://auth/callback"
-adb devices
-yarn android --device <adb-device-or-model> --no-bundler
+.\react-native\run-mobile.ps1 -RebuildNative
 ```
+
+The script finds Android SDK Platform-Tools in the standard Windows SDK location, selects the connected wireless ADB phone, verifies the LAN API, compiles and installs the Orbit development client, starts Metro, and opens Orbit directly. Expo Go is neither needed nor compatible with this project.
 
 The generated `react-native/android/` and `react-native/ios/` projects are local Continuous Native Generation output and are intentionally ignored. `app.config.js` and Expo config plugins remain authoritative.
 
-For each later JavaScript development session, run from the repository root:
-
-From the repository root:
+For each later JavaScript or TypeScript development session, run from the repository root:
 
 ```powershell
 .\react-native\run-mobile.ps1
 ```
 
-The script detects the computer's LAN address, checks that the Docker API is reachable through port `44328`, starts Expo in development-client LAN mode, and prints a QR code for the installed Orbit build.
+The script detects the computer's LAN address, checks that the Docker API is reachable through port `44328`, bridges Metro through the selected ADB connection, and opens the installed Orbit development client automatically. Keep the terminal open while developing. Do not rebuild for ordinary source changes; Metro reloads those changes immediately.
 
 If automatic address detection chooses the wrong adapter:
 
 ```powershell
 .\react-native\run-mobile.ps1 -ApiUrl http://192.168.1.50:44328
+```
+
+If more than one physical phone is connected, select it by ADB serial or model:
+
+```powershell
+.\react-native\run-mobile.ps1 -Device SM_S721B
 ```
 
 Windows Firewall must allow Node/Expo and inbound TCP port `44328` on the private network.
