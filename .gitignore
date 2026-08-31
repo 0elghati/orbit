@@ -274,6 +274,11 @@ src/Orbit.DbMigrator/Logs/*
 src/Orbit.Blazor.Server/Logs/*
 src/Orbit.Blazor.Server.Tiered/Logs/*
 
+# Expo Continuous Native Generation output. Keep app.config.js and config
+# plugins authoritative; expo run/prebuild regenerates these projects locally.
+react-native/android/
+react-native/ios/
+
 # Use abp install-libs to restore.
 **/wwwroot/libs/*
 

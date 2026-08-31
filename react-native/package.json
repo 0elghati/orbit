@@ -5,8 +5,8 @@
   "scripts": {
     "start": "expo start --port 19000",
     "start:lan": "expo start --dev-client --lan --port 19000",
-    "android": "expo start --android",
-    "ios": "expo start --ios",
+    "android": "expo run:android",
+    "ios": "expo run:ios",
     "web": "expo start --web",
     "create:local-proxy": "npx local-ssl-proxy --source ${SOURCE_PORT:-443} --target 8081 --cert localhost.pem --key localhost-key.pem",
     "typecheck": "tsc --noEmit",
