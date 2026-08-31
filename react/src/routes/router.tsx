@@ -6,7 +6,8 @@ import {
   Outlet,
 } from '@tanstack/react-router'
 import { RootLayout } from '@/components/layout/RootLayout'
-import { HomePage } from '@/pages/home/HomePage'
+import { HomeEntryPage } from '@/pages/home/HomeEntryPage'
+import { FirstOrbitPage } from '@/pages/first-orbit/FirstOrbitPage'
 import { ForbiddenPage } from '@/pages/forbidden/ForbiddenPage'
 import { LoginPage } from '@/pages/account/LoginPage'
 import { RegisterPage } from '@/pages/account/RegisterPage'
@@ -31,7 +32,14 @@ const rootRoute = createRootRoute({
 const indexRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/',
-  component: HomePage,
+  component: HomeEntryPage,
+})
+
+const firstOrbitRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/first-orbit',
+  component: FirstOrbitPage,
+  beforeLoad: authGuard,
 })
 
 const forbiddenRoute = createRoute({
@@ -128,6 +136,7 @@ const identityRoute = identityLayoutRoute.addChildren([
 
 const routeTree = rootRoute.addChildren([
   indexRoute,
+  firstOrbitRoute,
   forbiddenRoute,
   lifeAreasRoute,
   habitsRoute,

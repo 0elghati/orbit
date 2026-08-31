@@ -8,6 +8,7 @@ const DEFAULT_LANGUAGE = 'en'
 function setDocumentLanguage(language: string) {
   if (typeof document !== 'undefined') {
     document.documentElement.lang = language
+    document.documentElement.dir = language.toLowerCase().startsWith('ar') ? 'rtl' : 'ltr'
   }
 }
 
