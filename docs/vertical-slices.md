@@ -1,74 +1,142 @@
 # Vertical delivery plan
 
-A slice produces one reviewable user outcome through the affected path: web/mobile UI, mobile working copy when applicable, API, domain behavior, PostgreSQL, and tests. The current layered ABP architecture remains authoritative even where the earlier Orbit prototype used a single project.
+A slice produces one reviewable user outcome through domain behavior, persistence, application contracts, backend authorization, React web UI, and proportionate tests. The layered ABP architecture remains authoritative.
 
-## 0. Foundation
+The current autonomous pass is **backend-and-web first**. New mobile implementation and physical-device validation are deferred to the user's mobile pass and do not block a web slice from being reported complete for this pass. Product-wide completion must still show mobile parity separately where the canonical blueprint requires it.
 
-**Outcome:** the layered ABP 10.4.1 backend, React web client, Expo mobile client, PostgreSQL/Docker runtime, agent skills, and product vocabulary form one runnable baseline.
+## Delivered baseline
 
-## 1. Authentication and owner boundary
+### 0. Foundation — Done
 
-**Outcome:** web and mobile can authenticate against the same OpenIddict host, restore a session, sign out, and call a protected current-user endpoint.
+**Outcome:** the layered ABP 10.4.1 backend, React web client, Expo mobile client, PostgreSQL/Docker runtime, project guidance, and product vocabulary form one runnable baseline.
 
-- Mobile uses Authorization Code with PKCE as a public client and stores tokens in platform secure storage.
-- The native callback is `orbit://auth/callback`; use an Expo development build because Expo Go cannot register that application scheme.
-- The OpenIddict client is seeded idempotently with exact redirect URIs and no secret.
-- Protected API calls identify the same ABP user and reject unauthenticated access.
-- Tests cover client seeding and the current-user application boundary.
+### 1. Authentication and owner boundary — Done
 
-## 2. Life areas
+**Outcome:** web and mobile authenticate against the same OpenIddict host and call an owner-scoped protected API.
 
-**Outcome:** a signed-in user can list, create, rename, reorder, and archive the private areas of life they want to balance.
+- The initial product is private and single-user, while all persisted/query behavior remains tenant-safe.
+- Mobile uses Authorization Code with PKCE and platform secure storage; its physical-device verification is not part of the current pass.
+- Tests cover client seeding and the current-user boundary.
 
-- Backend ownership, normalized unique names, ordering, importance, archive rules, mutation-id idempotency, EF mapping, and permissions are authoritative.
-- Web exposes a permission-aware management screen.
-- Web and mobile expose the same owner-scoped management workflow. The Slice 5 outbox is intentionally completion-specific; offline replay for life-area management remains outside its scope.
-- Tests cover invariants, ownership, idempotency, application behavior, and focused UI behavior.
+### 2. Life areas — Done
 
-## 3. Habits and versions
+**Outcome:** a signed-in user can manage private life areas with backend-authoritative ownership, ordering, importance, archive rules, permissions, and idempotency.
 
-**Outcome:** a user can create a habit inside an active life area with exactly one Full, Minimum, and Restart version.
+The current aggregate is a valid foundation. A later planning slice adds the canonical good-enough weekly minimum used for balance.
 
-- Habit cadence, ownership, life-area membership, lifecycle, and version uniqueness are domain invariants.
-- Queries return a single aggregate contract containing all versions.
-- Web and mobile provide an editor and detail/list path.
-- Tests cover invalid configurations, cross-owner access, archived areas, persistence, and UI rendering.
+### 3. Habits and versions — Done; canonical contract evolved
 
-## 4. Scheduled occurrences and Today
+**Delivered baseline:** a habit belongs to an active life area and has cadence, lifecycle, ownership, and version rules.
 
-**Outcome:** due habit occurrences are materialized idempotently and shown in a calm Today view for the user's local date.
+**Current contract:** commit `a198b5e` made Full the only required action and Minimum/Restart optional, while retaining existing deliberately configured versions. The remaining Slice 6 web experience must expose Minimum only by choice and keep Restart out of normal creation/Today context.
 
-- Occurrences have stable identity, owner, local date, time-zone context, planned/final windows, and uniqueness constraints.
-- The API exposes a bounded Today query and an explicit materialization command.
-- Web and mobile show life-area context, available versions, and loading/empty/error states.
-- Tests cover duplicate generation, ownership, ordering, local-date behavior, and rendering.
+### 4. Scheduled occurrences and Today — Done
 
-## 5. Completion and offline synchronization
+**Outcome:** due habit occurrences materialize idempotently for the user's local date and appear in a bounded Today projection with stable identity, ownership, time-zone context, windows, ordering, and truthful loading/empty/error states.
 
-**Outcome:** a user can complete a scheduled occurrence with the Full or Minimum version that fits today, and mobile intent remains durable when connectivity is unavailable.
+### 5. Completion and mobile completion outbox — Done for delivered scope
 
-- The occurrence aggregate owns an explicit Scheduled/Completed lifecycle and snapshots the selected version, completion instant, local date, timezone, and client mutation ID.
-- The completion command is owner-scoped, safe to retry, rejects conflicting mutations, and preserves historical evidence when a habit version is edited later.
-- Today returns authoritative completion evidence and replaces disconnected version cards with clear Full and Minimum actions. Restart remains visible as a recovery concept but is not promoted before the recovery slice exists.
-- Web applies the accepted server result immediately and shows retryable action errors.
-- Mobile caches the bounded Today projection in SQLite, writes completion intent to a user-scoped outbox before updating the UI, replays the same mutation ID, and distinguishes pending from needs-attention commands.
-- Pull-to-refresh and Sync now reconcile pending commands; tokens remain in secure storage rather than SQLite.
-- Tests cover domain transitions, idempotency, conflicting commands, owner isolation, historical snapshots, EF persistence, and web interaction. Mobile storage/native behavior is covered by type/configuration checks plus the physical-device smoke test in `docs/testing.md`.
+**Outcome:** an owner can idempotently complete an occurrence with historical version evidence, and the existing mobile client can retain completion intent in its SQLite outbox.
 
-## 6. Guided First Orbit activation
+- Web applies the accepted server result and shows retryable action errors.
+- Planned placement and performed-version evidence remain distinguishable even though the occurrence aggregate currently protects their invariants.
+- The completion outbox is not a general offline synchronization engine.
+- Undo/correction remains unfinished.
+- Existing pre-recovery UI is historical baseline, not authority for exposing Restart. Slice 6 hides Restart outside recovery context.
 
-**Outcome:** a brand-new, non-technical user can move from sign-in to one meaningful Today action without learning Orbit's underlying resource model.
+## Current web-first sequence
 
-- The flow guides one decision at a time: timezone, one life area, a concrete outcome, one default action, a realistic cadence, optional reminder intent, confirmation, and Today.
-- Basic habit creation requires only the default Full action; novice-facing copy describes the action rather than teaching the Full label.
-- **Add flexible versions** is an optional, benefit-led choice that reveals Minimum. Restart is introduced later by recovery context rather than required during first setup.
-- The habit/version model evolves so unavailable adaptive versions are genuinely absent or inactive, not fake user-authored values hidden only by the client.
-- Progress is resumable across web and mobile, repeated submissions are idempotent, and existing users receive a safe confirmation path.
-- The primary product measure is successful activation into a meaningful first Today state, not the number of records created.
+### 6. Guided First Orbit activation — Backend done; web in progress
 
-## Later slices
+**Outcome:** a brand-new, non-technical user moves from sign-in to one meaningful Today action without learning the resource model.
 
-7. Miss, same-day rescue, and recovery.
-8. Weekly Rhythm Score with explainable evidence.
+- Commit `a198b5e` delivers the owner/tenant-safe `RhythmProfile`, migration, optional adaptive-version contract, resumable/idempotent First Orbit application service, and backend verification.
+- The React web work now guides timezone, one life area, one concrete outcome, one default action, realistic cadence, optional smaller action, confirmation, and Today.
+- The web flow must expose Minimum only through a benefit-led choice and must not request or show Restart during normal activation.
+- Complete focused React tests, browser smoke validation, and safe handling for existing users before marking the web slice done.
+- Mobile flow and physical-device parity remain deferred to the user.
 
-Infrastructure such as Redis, RabbitMQ, Aspire, or AI enters only with a slice that demonstrates the need.
+### 7. Connected My Rhythm plan
+
+**Outcome:** the user understands life areas, habits, targets, schedules, adaptive versions, and reminder coverage as one plan rather than disconnected CRUD screens.
+
+- Add life-area good-enough weekly minimums and keep them distinct from habit targets/minimum acceptable frequency.
+- Provide contextual create/edit, bounded projection, week preview, archive visibility, and safe legacy routes.
+- Introduce primary navigation for Today, My Rhythm, Calendar, Progress, and Account.
+
+### 8. Miss, rescue, intentional release, and recovery
+
+**Outcome:** disruption produces a bounded next return rather than debt.
+
+- Add deterministic transitions for same-day rescue, intentional release, miss, recovery offered/completed/expired, reschedule, and relevant cancellation history.
+- Offer at most: smaller action now, allowed backup window, or intentional release with a Restart opportunity.
+- Promote Restart only in recovery and link return evidence to the originating disruption.
+- Cover time zone, daylight-saving, edit/archive, idempotency, ownership, and late-evidence behavior.
+
+### 9. Day and Week Orbit Calendar
+
+**Outcome:** the web user plans and understands habit-linked commitments on Orbit's primary planning surface.
+
+- Add Day/Week views, fixed/flexible/floating/opportunity semantics required by the initial experience, windows, buffers, life-area context, and capacity warnings.
+- Preserve planned placement separately from actual execution.
+- Add truthful reschedule/release/cancel behavior and distinguish proposed from accepted plan state.
+- Month view, external-calendar synchronization, and advanced optimization remain later work.
+
+### 10. Activity templates and curated discovery
+
+**Outcome:** the user can choose a concrete contextual activity inside an existing habit and schedule or perform it with an explanation.
+
+- Start with curated deterministic data and explicit Try, Schedule, Save, Defer, and Reject actions.
+- Prefer improving an existing habit over continuously suggesting new habits.
+- Do not introduce AI or persist a suggestion without confirmation.
+
+### 11. Occurrence-aware reminders and web prompts
+
+**Outcome:** the backend expresses preparation, start, Minimum, backup, and recovery reminder intent, and the web client shows truthful deep-linked prompts.
+
+- First delivery may activate one normal/start reminder per occurrence while keeping the model extensible for the canonical workflow.
+- Time-zone changes, quiet hours, completion, reschedule, archive, and privacy-safe copy invalidate or recalculate intents deterministically.
+- Mobile local scheduling and physical notification/deep-link checks are deferred to the user's mobile pass; do not mark the product-wide reminder capability complete without them.
+
+### 12. Meaningful engagement foundations
+
+**Outcome:** completed real-world behavior receives immediate feedback without turning Orbit into a click or streak game.
+
+- Add Momentum Points, frequency-aware Habit Rhythm, initial Habit Development stages, a small set of daily goals, and idempotent milestones.
+- Keep these systems separate from weekly Rhythm Score.
+- Bound credit by declared commitments and never lock core behavior behind points.
+
+### 13. Boundaries and resume cards
+
+**Outcome:** a user can leave an absorbing activity, protect a transition, and preserve enough private context to resume later.
+
+Boundary evidence is required before claiming the canonical four-component Rhythm Score.
+
+### 14. Versioned weekly Rhythm Score
+
+**Outcome:** the user receives a deterministic, explainable weekly score based on trustworthy evidence.
+
+- Version 1 direction: Commitments 45%, Recovery 25%, Life balance 20%, Boundaries 10%.
+- Full and Minimum can both satisfy a declared commitment; Momentum Point differences do not change score validity.
+- Define worked examples for rounding, open/closed weeks, corrections, plan changes, empty evidence, and duplicate recovery credit before coding.
+
+### 15. Weekly review and deterministic proposal
+
+**Outcome:** the user understands the week, celebrates sustainable behavior, chooses a small adjustment, and edits a proposed next week without silently changing the accepted calendar.
+
+- Show score explanations, plan-versus-execution, recovery, balance, boundary evidence, milestones, and concrete adjustment links.
+- Generate a deterministic draft from locks, commitments, habits, targets, windows, buffers, and recent evidence.
+- Allow partial acceptance, editing, locks, and regeneration of unlocked proposal items.
+
+### 16. Mobile parity and broader offline usefulness — User-owned follow-up
+
+**Outcome:** the mobile client matches the essential journey and keeps Today, Calendar, habits, completion, recovery, score, and local reminders useful without continuous connectivity.
+
+This slice is deliberately not executed or physically validated during the current autonomous pass. Backend contracts must remain reusable, and every deferred mobile acceptance criterion stays visible for the user's follow-up.
+
+## Cross-cutting release gates
+
+- English and Arabic localization, including RTL layout, are foundational acceptance criteria for new user-facing product copy.
+- Backend permission, owner, tenant, idempotency, and concurrency rules remain authoritative.
+- Accessibility, reduced motion, privacy-safe logging/copy, user-relative time, and explainability are evaluated within each affected slice.
+- Redis, RabbitMQ, distributed outbox/inbox, Aspire, advanced optimization, and AI enter only when a concrete slice demonstrates the need.

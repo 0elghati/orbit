@@ -1,15 +1,18 @@
 # Orbit
 
-Orbit helps adults build a sustainable rhythm across work, health, relationships, rest, and other important life areas. Its core promise is: plan a realistic rhythm, do the version that fits today, and recover quickly when life interrupts.
+Orbit is a calendar-centered, gamified system for building, scheduling, performing, recovering, and strengthening the habits that matter. It connects planning, Today execution, reminders, rewards, recovery, review, and adaptation without turning missed plans into debt.
 
 Orbit is an ABP layered monolith with a React web application and an Expo/React Native mobile application. Product language and delivery boundaries are documented in:
 
 - [`docs/product-vision.md`](docs/product-vision.md)
+- [`docs/product-blueprint.md`](docs/product-blueprint.md) — tracked product source of truth
 - [`docs/domain-glossary.md`](docs/domain-glossary.md)
 - [`docs/vertical-slices.md`](docs/vertical-slices.md)
 - [`docs/progress.md`](docs/progress.md)
 - [`docs/testing.md`](docs/testing.md)
-- [`docs/backlog/connected-product-experience.md`](docs/backlog/connected-product-experience.md) — proposed, unprioritized onboarding, workflow, reminder, and gamification backlog
+- [`docs/backlog/connected-product-experience.md`](docs/backlog/connected-product-experience.md) — reconciled, dependency-ordered product backlog
+
+The current autonomous implementation and validation pass is backend-and-web first. Existing mobile code remains supported, but new mobile work, physical-device checks, and local-notification verification are deferred to the user's mobile pass and do not block web progress.
 
 ## Architecture
 
@@ -19,7 +22,7 @@ Orbit is an ABP layered monolith with a React web application and an Expo/React 
 - `test/`: ABP backend test projects.
 - `etc/docker/`: the only Docker source of truth for local infrastructure and web application startup.
 
-Multi-tenancy and the ABP social-login providers are enabled. Provider credentials still need to be configured before Google, Microsoft, or Twitter login can be used.
+The initial product experience is private and single-user, while the ABP platform remains owner-scoped and tenant-safe. Multi-tenancy and the ABP social-login providers are enabled; provider credentials still need to be configured before Google, Microsoft, or Twitter login can be used. A future household is a domain concept, not a tenant.
 
 ## Run the web stack
 
@@ -56,7 +59,7 @@ Logs and shutdown:
 
 See [`etc/docker/README.md`](etc/docker/README.md) for the container layout.
 
-## Run on an Android phone
+## Run on an Android phone — user-owned deferred validation
 
 The mobile app is deliberately not containerized. Keep the Docker web stack running, connect the phone and computer to the same network, and connect the phone through ADB. Mobile authentication uses the `orbit://auth/callback` application scheme and completion synchronization uses native SQLite, so Expo Go is not supported.
 
@@ -92,7 +95,7 @@ If more than one physical phone is connected, select it by ADB serial or model:
 
 Windows Firewall must allow Node/Expo and inbound TCP port `44328` on the private network.
 
-## Build an installable Android APK
+## Build an installable Android APK — user-owned deferred validation
 
 The `preview` profile in `react-native/eas.json` produces an APK rather than a Play Store bundle:
 
@@ -112,8 +115,8 @@ Build one feature end to end before starting the next:
 2. Add EF Core mapping and a migration in `Orbit.EntityFrameworkCore`.
 3. Add DTOs and permissions in `Orbit.Application.Contracts`.
 4. Implement the application service in `Orbit.Application`; ABP exposes it through the HTTP API.
-5. Add the React experience and its API client.
-6. Add the React Native experience against the same application service.
-7. Add backend integration tests and UI tests for that feature.
+5. Add the React experience and its API client, then validate the backend/web outcome.
+6. Record React Native parity against the same application service as an explicit user-owned follow-up during the current web-first pass.
+7. Add backend integration and focused web UI tests now; add mobile tests when the user resumes mobile work.
 
 This keeps the monolith modular while delivering visible, testable slices.

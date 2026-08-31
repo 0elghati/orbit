@@ -2,11 +2,12 @@
 
 ## Document status
 
-- **Status:** Proposed backlog; not scheduled.
-- **Priority:** Unassigned. The order in this document expresses product and technical dependencies, not priority relative to other Orbit work.
+- **Status:** Reconciled product backlog; implementation follows the web-first sequence in `docs/vertical-slices.md`.
+- **Priority:** Dependency-ordered, without delivery dates. Product-owner priority may still reorder independent work.
 - **Purpose:** Provide issue-ready requirements for turning Orbit's existing life-area, habit, and occurrence foundations into a connected onboarding, execution, recovery, reminder, and reflection workflow.
-- **Current baseline:** Authentication, owner-scoped life areas, habits with Full/Minimum/Restart versions, scheduled Today occurrences, actionable Full/Minimum completion, immutable completion evidence, and durable mobile offline synchronization are implemented. The remaining product is still presented too much like disconnected resource administration.
-- **Source:** Product direction discussed on 2026-08-31.
+- **Current baseline:** Authentication, owner-scoped life areas, optional adaptive habit versions, scheduled Today occurrences, actionable Full/Minimum completion, immutable completion evidence, and a completion-specific mobile outbox are implemented. Commit `a198b5e` also delivers `RhythmProfile`, its migration, and the resumable First Orbit backend service. The concurrent React flow remains in progress.
+- **Sources:** Product direction discussed on 2026-08-31 and the tracked canonical decisions in `docs/product-blueprint.md`.
+- **Current execution boundary:** Backend and React web implementation/testing proceed autonomously. New mobile implementation and physical-device verification are deferred to the user's mobile pass and must remain visible without blocking web progress.
 
 This document is intentionally more detailed than a roadmap. Another agent should be able to create GitHub issues from it without inventing product behavior or changing the architecture.
 
@@ -21,6 +22,21 @@ This document is intentionally more detailed than a roadmap. Another agent shoul
 - Existing habits that already contain deliberately configured Minimum and Restart versions retain that behavior and are treated as flexible habits during migration.
 - Product delivery is expected to be predominantly user- and business-outcome work. Technical work belongs in a slice when that outcome depends on it or when it removes a concrete delivery or operational risk.
 
+## Canonical reconciliation added 2026-09-01
+
+- Orbit is a calendar-centered, gamified habit lifecycle product: Discover, Define, Schedule, Remind, Act, Reward, Recover, Review, and Adapt. Recovery remains a differentiator but is not the entire product.
+- The Orbit Calendar is a primary product surface. Day and Week belong to the foundational release; Month follows later. A non-goal may exclude a general-purpose calendar replacement, but not Orbit's own calendar.
+- A life area's good-enough weekly minimum informs balance. A habit's target and minimum acceptable frequency inform scheduling and follow-through. Do not collapse these into one ambiguous field.
+- Planned placement and actual execution evidence remain semantically separate. Miss, release, cancellation, and reschedule are historical states, not deletion.
+- Momentum Points, Habit Rhythm, Habit Level, and Rhythm Score are separate concepts. Point values must not silently become score weights.
+- Rhythm Score version 1 direction is Commitments 45%, Recovery 25%, Life balance 20%, and Boundaries 10%. Worked examples still decide rounding, plan-change, correction, and duplicate-credit behavior.
+- Reminder intent must be able to represent preparation, start, Minimum, backup, and recovery stages. One normal/start reminder may be the first delivered increment, not the final model.
+- Weekly proposals remain separate from the accepted calendar and never apply without confirmation.
+- Curated deterministic activity suggestions and weekly proposals precede AI assistance. AI remains untrusted proposal generation, never authority for facts, scores, recurrence, conflicts, permissions, or acceptance.
+- Initial usage is private and single-user while the ABP implementation remains owner-scoped and tenant-safe. A future household is an explicit domain concept, not a tenant.
+- Redis, RabbitMQ, distributed outbox/inbox, Aspire, advanced optimization, and AI infrastructure remain conditional until a vertical slice demonstrates need.
+- English and Arabic/RTL, accessibility, user-relative time, privacy-safe behavior, and explainability are cross-cutting release gates.
+
 ## Instructions for the GitHub issue author
 
 1. Create one tracking epic from **Epic: Connected Orbit experience**.
@@ -31,6 +47,7 @@ This document is intentionally more detailed than a roadmap. Another agent shoul
 6. Reconcile labels with the repository's actual label taxonomy. Suggested labels are descriptive inputs, not a request to create duplicate labels.
 7. Treat the dependency graph as authoritative for implementation ordering inside this epic. It does not make this epic more important than unrelated work.
 8. Before implementation, verify the named classes and projects against the current branch because this is a backlog specification, not a frozen code-level design.
+9. During the current pass, complete and commit safe backend/web increments without waiting for mobile. Keep mobile acceptance criteria in the same product issue or an explicitly linked `CPE-16` follow-up so parity is deferred, not forgotten.
 
 Suggested epic labels: `epic`, `product`, `backend`, `web`, `mobile`, `backlog`.
 
@@ -60,18 +77,19 @@ The target product information architecture is:
 
 - **Today:** the next useful action, completion controls, reminder context, and recovery prompts.
 - **My Rhythm:** life areas with their habits, cadence, targets, and reminder coverage in context.
+- **Calendar:** Day/Week planning, accepted and proposed occurrences, windows, buffers, boundaries, and rescheduling context.
 - **Progress:** weekly review, balance, evidence, milestones, and Rhythm Score.
 - **Account:** identity, timezone, week start, quiet hours, notification consent, and device-specific settings.
 
 Life Areas and Habits remain domain concepts and editable resources. They stop being the primary mental model of the application. Standalone management screens may remain as secondary routes while migration is in progress.
 
-Web and mobile must share domain rules and application contracts, but they do not need identical presentation. Mobile is the primary execution and notification surface; web is especially suitable for planning and weekly review. Both must support the essential journey.
+Web and mobile share domain rules and application contracts, but they need not use identical presentation. Web is the current implementation and validation surface, especially for onboarding, planning, Calendar, and review. Mobile remains the eventual primary local-notification/offline execution surface; new mobile work and physical-device checks are deferred to the user rather than blocking this web-first sequence.
 
 ### Product invariants
 
 - A miss never produces an accumulating backlog or a debt counter.
-- For a flexible habit, Full, Minimum, and Restart are all valid actions. The score must not punish a user for honestly choosing a smaller version. A basic habit exposes only its default Full action.
-- Restart is primarily a recovery action and should be promoted by recovery context, not presented as an undifferentiated daily choice.
+- For a flexible habit, configured Full, Minimum, and recovery-context Restart actions are valid. The score must not punish a user for honestly choosing a smaller version. A basic habit exposes only its default Full action.
+- Minimum exists only when deliberately configured. Restart is absent or inactive until recovery context and is never presented as an undifferentiated daily choice.
 - Today remains calm: one recommended action may be prominent, with valid alternatives available without equal visual weight.
 - Extra volume cannot be farmed for unlimited score or rewards. Credit is bounded by the user's declared commitments.
 - Scores explain evidence and suggestions; they do not judge character.
@@ -104,6 +122,22 @@ CPE-07 Reminder rules and preferences
 CPE-03 Connected My Rhythm plan
 CPE-09 Explainable weekly Rhythm Score
   `-- CPE-10 Weekly review and sustainable milestones
+
+CPE-03 Connected My Rhythm plan
+  `-- CPE-11 Day and Week Orbit Calendar
+       |-- CPE-12 Curated activity templates and discovery
+       `-- CPE-15 Deterministic weekly proposal
+
+CPE-04 Actionable Today and completion lifecycle
+CPE-06 Miss, rescue, and recovery
+  `-- CPE-13 Meaningful engagement foundations
+
+CPE-11 Day and Week Orbit Calendar
+  `-- CPE-14 Boundaries and resume cards
+       `-- CPE-09 Explainable weekly Rhythm Score
+
+CPE-07 Reminder rules and preferences
+  `-- CPE-16 Broader mobile offline and local-delivery parity
 ```
 
 `CPE-01`, `CPE-03`, and `CPE-04` can be refined independently. `CPE-04` is the central evidence-producing capability and may be implemented before onboarding if other product work gives it higher priority.
@@ -112,13 +146,13 @@ CPE-09 Explainable weekly Rhythm Score
 
 - A new user can reach a meaningful Today screen through a resumable guided setup.
 - Each actionable Today item can be completed using an appropriate habit version.
-- Mobile completion intent survives loss of connectivity and safely reconciles with the server.
+- Existing mobile completion intent survives loss of connectivity and safely reconciles with the server; broader mobile parity remains explicitly deferred until the user verifies it.
 - A missed occurrence leads to a bounded rescue or recovery path, never backlog.
 - Reminders refer to actual occurrences and open the relevant action.
 - My Rhythm displays life areas, habits, schedules, targets, and reminder coverage together.
 - Progress explains weekly follow-through, balance, recovery, and suggested adjustments.
-- The same backend rules protect both web and mobile flows.
-- Domain, application, persistence, authorization, timezone, idempotency, and focused client tests cover the critical paths.
+- The same backend rules remain reusable by both clients even when the current slice validates only web.
+- Domain, application, persistence, authorization, timezone, idempotency, and focused web tests cover current critical paths; deferred mobile checks remain documented.
 - Documentation, domain glossary, vertical-slice plan, progress record, and manual test instructions are updated when each issue is delivered.
 
 ---
@@ -126,6 +160,8 @@ CPE-09 Explainable weekly Rhythm Score
 ## CPE-01 — Introduce the user rhythm profile and journey-state projection
 
 **Suggested labels:** `feature`, `backend`, `web`, `mobile`, `architecture`, `backlog`
+
+**Delivery note (2026-09-01):** Commit `a198b5e` delivers the First Orbit subset of `RhythmProfile`: aggregate, EF Core migration, timezone/week-start and onboarding state, resumable contracts/application service, optional habit-version contract, and backend tests. React bootstrapping is in progress. Quiet hours and later Today/recovery/review journey summaries remain incremental CPE-01 work; mobile parity is deferred. Do not recreate the delivered backend.
 
 ### Outcome
 
@@ -169,7 +205,7 @@ As a returning user, I resume the correct part of my Orbit journey on any client
 - Changing timezone or week-start preference affects subsequent date/week projections consistently.
 - One user cannot read or modify another user's profile, including in the same tenant.
 - Host and tenant records remain isolated through ABP multi-tenancy behavior.
-- Web and mobile do not independently guess onboarding completion from life-area or habit counts.
+- Web consumes the authoritative onboarding state rather than guessing from resource counts. Mobile must later consume the same contract.
 - Existing users without a profile receive a safe migration/default path rather than an exception.
 
 ### Required tests
@@ -177,7 +213,7 @@ As a returning user, I resume the correct part of my Orbit journey on any client
 - Domain validation for supported profile transitions and time preferences.
 - Application integration tests for first-time, in-progress, completed, owner-isolation, and tenant-isolation cases.
 - EF Core persistence and migration coverage.
-- Focused web/mobile tests for state-based routing and safe loading/error behavior.
+- Focused web tests for state-based routing and safe loading/error behavior. Mobile equivalents remain deferred.
 
 ### Dependencies
 
@@ -196,6 +232,8 @@ As a returning user, I resume the correct part of my Orbit journey on any client
 
 **Suggested labels:** `feature`, `product`, `web`, `mobile`, `backend`, `ux`, `backlog`
 
+**Delivery note (2026-09-01):** The resumable backend workflow and persistence are delivered by `a198b5e`. The React web journey is in progress. Mobile UI and cross-device resume verification are deferred to the user's mobile pass.
+
 ### Outcome
 
 A new user finishes onboarding with a small, coherent rhythm and a real scheduled action instead of landing in empty Life Areas, Habits, and Today screens.
@@ -212,7 +250,7 @@ As a new user, I can identify what matters, choose a realistic commitment, confi
 4. Create one starter habit inside that life area by naming the default action.
 5. Optionally choose **Add flexible versions** and, only then, define a Minimum option. Explain Restart later in recovery context instead of requiring it here.
 6. Choose cadence and preferred time with a realistic recommendation.
-7. Choose whether to configure a reminder and quiet hours after the benefit is explained.
+7. Choose reminder intent after the benefit is explained. Quiet-hours persistence follows incrementally through `CPE-01`/`CPE-07` and does not block the delivered First Orbit backend.
 8. Preview the first commitment and confirm the plan.
 9. Land on Today with a useful next step or an honest explanation of when the first occurrence will appear.
 
@@ -220,13 +258,13 @@ Suggested defaults such as area names or habit examples are templates only. The 
 
 ### Scope
 
-- Build a resumable, authenticated onboarding experience on web and mobile.
+- Build the resumable authenticated React web experience now; preserve shared contracts for a later user-owned mobile experience.
 - Save progress after meaningful steps so application closure or token refresh does not restart the journey.
 - Reuse existing Life Area and Habit application boundaries; extend them only where a coherent transactional command or weekly-target concept is needed.
-- Define the good-enough weekly expectation precisely before implementation. The model must support later score denominators without counting arbitrary activity volume.
+- Preserve the decided distinction: a life-area good-enough weekly minimum serves balance, while a habit target/minimum acceptable frequency serves scheduling and follow-through. `CPE-03` may introduce the life-area input after activation so the novice-first web flow is not blocked by fields absent from `a198b5e`.
 - Provide skip behavior only where the resulting plan remains valid.
 - Add contextual explanations for flexible versions, recovery, and no habit debt at the moment each concept becomes useful; do not front-load the terminology.
-- Evolve the habit/version contract so Full remains required while Minimum and Restart can be unavailable until flexible or recovery behavior is enabled. Do not create fake user-authored alternatives solely to satisfy the current three-version invariant.
+- Consume the contract delivered by `a198b5e`: Full is required, Minimum is optional, and Restart is unavailable during normal activation. Do not recreate fake user-authored alternatives.
 - Route existing users with meaningful data through a migration/confirmation experience rather than forcing them to recreate their setup.
 - Ensure an empty or unscheduled result gives a corrective action, such as scheduling the first habit, instead of a dead end.
 
@@ -243,7 +281,7 @@ Suggested defaults such as area names or habit examples are templates only. The 
 
 ### Acceptance criteria
 
-- A new user can complete onboarding on either web or mobile and resume it on the other client.
+- A new user can complete and resume onboarding on web. The shared server state supports later cross-client resume, which remains a deferred mobile acceptance check.
 - Replaying a step cannot create duplicate life areas, habits, or occurrences.
 - At completion, the user has a valid timezone, one active life area, one valid habit with a default Full action, and a schedule. Minimum is present only when flexible versions were enabled; Restart is not required during onboarding.
 - Completing onboarding records its version and completion instant.
@@ -255,9 +293,9 @@ Suggested defaults such as area names or habit examples are templates only. The 
 ### Required tests
 
 - Backend integration test for the complete onboarding happy path.
-- Idempotency tests for repeated submissions and cross-client resume.
+- Idempotency tests for repeated web submissions; cross-client resume remains a deferred mobile verification.
 - Validation tests for invalid target, schedule, timezone, and archived-resource combinations.
-- Focused web and mobile journey tests, including back navigation, resume, error recovery, and accessibility assertions where supported.
+- Focused web journey tests for back navigation, resume, error recovery, idempotency, and accessibility. Record equivalent mobile tests as deferred rather than blocking web delivery.
 - A manual smoke test from registration/sign-in through the first meaningful Today state.
 
 ### Dependencies
@@ -272,7 +310,7 @@ Suggested defaults such as area names or habit examples are templates only. The 
 
 ### Product decisions still to confirm in this issue
 
-- Whether good-enough weekly expectations belong to a life area, a habit, or a separate plan commitment. The decision must support explainable scoring.
+- Exact input units and novice-facing copy for the life-area good-enough weekly minimum and habit minimum acceptable frequency.
 - Whether onboarding may create an occurrence for today when the selected cadence includes today, or only use normal occurrence materialization.
 
 ### Non-goals
@@ -301,7 +339,7 @@ As a user, I can see whether each important life area has a realistic rhythm and
 - Add a bounded My Rhythm projection organized by active life area.
 - For each life area, show at minimum:
   - importance and display order;
-  - good-enough weekly expectation once defined;
+  - life-area good-enough weekly minimum and how it contributes to balance;
   - active and archived-habit counts;
   - each active habit's cadence, preferred time, versions, and reminder coverage;
   - a clear indication when an area has no active habit or no scheduled opportunity.
@@ -309,7 +347,7 @@ As a user, I can see whether each important life area has a realistic rhythm and
 - Preserve direct edit/archive/restore operations and backend permission checks.
 - Provide a week preview so cadence changes can be understood before confirmation.
 - Surface conflicts or overload as informative warnings, not hard failures, unless a domain invariant is violated.
-- Update primary navigation toward Today, My Rhythm, Progress, and Account. Keep legacy management routes reachable during migration if removing them would break bookmarks or unfinished work.
+- Update primary navigation toward Today, My Rhythm, Calendar, Progress, and Account. Keep legacy management routes reachable during migration if removing them would break bookmarks or unfinished work.
 - Avoid client-side N+1 aggregation across independent lists; expose an application projection suited to this user outcome.
 
 ### Acceptance criteria
@@ -319,25 +357,25 @@ As a user, I can see whether each important life area has a realistic rhythm and
 - Editing cadence or preferred time updates the preview and future occurrences according to an explicitly documented policy.
 - Archived life areas and habits do not appear as active plan coverage but remain manageable.
 - The projection is bounded and performs predictably for the repository's supported account size.
-- Web and mobile expose equivalent plan meaning even if their layouts differ.
+- Web exposes the complete current plan meaning. Mobile parity remains a documented user-owned follow-up.
 - Direct URLs/deep links to existing management pages continue to fail safely or redirect intentionally.
 
 ### Required tests
 
 - Application projection tests for empty, partially configured, active, and archived plans.
 - Ownership, tenant, permission, pagination/bounds, and query-count/performance-oriented tests.
-- Client tests for contextual create/edit, navigation, preview updates, empty-state actions, and archived visibility.
+- Focused web tests for contextual create/edit, navigation, preview updates, empty-state actions, and archived visibility. Mobile equivalents remain deferred.
 - Manual verification that changing a plan produces the expected later Today projection.
 
 ### Dependencies
 
 - `CPE-01` for user week/time preferences.
 - Existing Life Area, Habit, and Today slices.
-- The final good-enough target decision from `CPE-02` if target coverage is included in the first delivery.
+- The life-area minimum and habit-target decisions from `CPE-02` if target coverage is included in the first delivery.
 
 ### Non-goals
 
-- Calendar replacement or arbitrary task planning.
+- Replacing a general-purpose task/project calendar. Orbit's own Day/Week habit Calendar is delivered by `CPE-11`.
 - Drag-and-drop scheduling across a continuous timeline unless separately justified.
 - Automatic schedule optimization.
 - Removing all focused administration routes in the first increment.
@@ -349,6 +387,8 @@ As a user, I can see whether each important life area has a realistic rhythm and
 **Suggested labels:** `feature`, `backend`, `web`, `mobile`, `database`, `testing`, `backlog`
 
 **Delivery note (2026-08-31):** Slice 5 now delivers the Scheduled/Completed transition, historical version snapshot, owner-scoped idempotent completion command, actionable Full/Minimum web and mobile UI, and cross-client authoritative evidence. A future issue generated from this candidate should be narrowed to remaining behavior such as undo/correction policy and richer context-driven recommendation, not recreate the delivered completion path.
+
+**Reconciliation note (2026-09-01):** Commit `a198b5e` makes Minimum optional and Restart recovery-context-only at the backend contract. Normal Today must expose only versions actually configured for that context. Current autonomous validation is web-only.
 
 ### Outcome
 
@@ -371,10 +411,10 @@ As a user, I can record what I actually did from Today, safely retry the action,
 - Decide whether completion evidence is owned by `HabitOccurrence` or a separate aggregate based on invariants and query needs. Preserve one authoritative completion result per occurrence unless product requirements explicitly introduce multiple attempts.
 - Add authorized commands for complete and undo/correct with documented time and state limits.
 - Return updated Today state or enough authoritative data for safe client reconciliation.
-- Update Today on web and mobile:
+- Update Today on web now and preserve equivalent shared contracts for later mobile parity:
   - show one recommended action prominently;
-  - allow Full and Minimum as valid normal choices;
-  - reserve prominent Restart guidance for recovery context;
+  - always allow Full and allow Minimum only when deliberately configured;
+  - do not show Restart outside recovery context;
   - prevent accidental duplicate submission;
   - show pending, accepted, rejected, and undo states clearly.
 - Update Today empty/completed states so the user knows whether the day is complete, quiet, or needs plan setup.
@@ -394,8 +434,8 @@ As a user, I can record what I actually did from Today, safely retry the action,
 - Repeating an accepted command with the same client mutation ID does not create additional evidence.
 - Concurrent attempts cannot produce multiple authoritative completions.
 - Completion with another user's occurrence or version is rejected without leaking data.
-- Today immediately reflects completed state on web and mobile.
-- Refreshing, signing out/in, or using the other client shows the same accepted result.
+- Today immediately reflects completed state on web; later mobile parity must consume the same authoritative result.
+- Refreshing or signing out/in shows the same accepted result. Cross-client verification remains a deferred mobile check.
 - Editing a habit version after completion does not alter the recorded historical title, mode, or minutes.
 - Undo/correction follows the documented policy and is itself safe to retry.
 - Full and Minimum receive equivalent validity language; the UI does not imply Minimum is a failure.
@@ -405,8 +445,8 @@ As a user, I can record what I actually did from Today, safely retry the action,
 - Domain transition tests, including illegal transitions and archive/edit history.
 - Application integration tests for success, idempotency, ownership, tenant isolation, concurrency, invalid version, undo, and timezone behavior.
 - EF Core uniqueness and persistence tests.
-- Focused web/mobile tests for selection, pending state, double tap, accepted state, rejection, retry, and undo.
-- End-to-end manual smoke test across web and physical Android device.
+- Focused web tests for selection, pending state, double submit, accepted state, rejection, retry, and undo. Equivalent mobile cases remain deferred.
+- End-to-end browser smoke test. Physical Android verification is user-owned follow-up.
 
 ### Dependencies
 
@@ -426,6 +466,8 @@ As a user, I can record what I actually did from Today, safely retry the action,
 **Suggested labels:** `feature`, `mobile`, `backend`, `offline`, `data-integrity`, `backlog`
 
 **Delivery note (2026-08-31):** Slice 5 now delivers a user-scoped SQLite Today cache and completion outbox, durable optimistic state, same-mutation replay, retry/permanent-failure states, manual reconciliation, and secure separation from tokens. Do not create a duplicate feature issue. Retain only validation hardening or broader synchronization behavior if later evidence identifies a concrete gap.
+
+**Current validation note (2026-09-01):** Do not block backend/web work on ADB or physical-device revalidation. Existing mobile behavior and the broader offline expansion in `CPE-16` are deferred to the user's mobile pass.
 
 ### Outcome
 
@@ -464,10 +506,10 @@ As a mobile user, I can complete an occurrence without connectivity and trust Or
 
 ### Required tests
 
-- Mobile data-layer tests for persistence, restart, retry, ordering, cleanup, and reconciliation.
+- Deferred user-owned mobile data-layer tests for persistence, restart, retry, ordering, cleanup, and reconciliation.
 - Backend idempotency tests reused against replay scenarios.
 - Integration scenarios for timeout-after-server-commit, token expiry, permanent rejection, web/mobile conflict, and app restart.
-- Physical-device smoke test with connectivity toggled before and after completion.
+- Deferred user-owned physical-device smoke test with connectivity toggled before and after completion.
 
 ### Dependencies
 
@@ -499,14 +541,19 @@ As a user who missed a planned action, I receive a calm, bounded way to rescue o
 - Define explicit occurrence states and transitions for:
   - scheduled and still actionable;
   - same-day rescue window;
+  - rescheduled within an allowed backup window;
+  - intentionally released without debt;
   - missed after the final window;
   - recovery opportunity offered;
   - recovery completed;
-  - recovery expired or dismissed.
+  - recovery expired or dismissed;
+  - cancellation retained as history where applicable.
 - Define final-window and recovery-window calculations in user-local time, including timezone changes and daylight-saving transitions.
 - Decide whether state closure is materialized by a background job, calculated lazily, or implemented as a hybrid. The externally observable result must be deterministic and testable.
 - Link each recovery opportunity to the evidence that caused it. Prevent duplicate active opportunities for the same miss.
 - Recommend the Restart version in recovery context while allowing another valid version if product rules permit.
+- Present no more than three rescue choices: perform a configured smaller action now, move to a feasible backup window, or intentionally release and create a bounded Restart opportunity.
+- Preserve planned placement separately from performed-version/recovery evidence so review can calculate planning accuracy.
 - Update Today and journey-state projections to show:
   - a same-day rescue action when still valid;
   - a next recovery action after a miss;
@@ -524,13 +571,13 @@ As a user who missed a planned action, I receive a calm, bounded way to rescue o
 - Restart is contextually promoted during recovery and is not treated as a lesser moral outcome.
 - Timezone and daylight-saving boundary tests produce deterministic results.
 - Archive and edit scenarios follow documented, non-destructive historical rules.
-- Web and mobile show equivalent recovery meaning and actions.
+- Web shows the complete recovery meaning and actions now. Equivalent mobile behavior and offline replay remain a documented user-owned follow-up.
 
 ### Required tests
 
 - Domain transition matrix covering every legal and illegal transition.
 - Application and persistence tests for duplicate prevention, ownership, tenant isolation, late synchronization, archive/edit, and time boundaries.
-- Client tests for rescue, recovery, expiration, dismissal if supported, and no-debt copy.
+- Focused web tests for rescue, backup, intentional release, recovery, expiration, dismissal if supported, and no-debt copy. Mobile equivalents remain deferred.
 - Manual clock/timezone scenarios documented without relying on changing production system time.
 
 ### Dependencies
@@ -567,6 +614,7 @@ As a user, I can choose respectful reminder behavior for my habits and know remi
   - optional recovery reminder behavior;
   - channel-specific capability without confusing app preference with operating-system permission.
 - Create an occurrence-aware reminder projection containing stable occurrence identity, intended local and UTC delivery time, category, status, and privacy-safe display content.
+- Support canonical categories for preparation, start, Minimum offer, backup offer, and recovery. The first increment may activate only one normal/start reminder per occurrence, but the contract must not make that temporary limit the permanent domain model.
 - Recalculate or cancel future reminders when cadence, preferred time, timezone, archive state, completion, or recovery state changes.
 - Prevent duplicate active reminder intents for the same occurrence/category/channel.
 - Document daylight-saving gaps/overlaps and quiet-hours deferral behavior.
@@ -602,7 +650,7 @@ As a user, I can choose respectful reminder behavior for my habits and know remi
 - Default reminder timing relative to preferred time.
 - Whether quiet-hour reminders are deferred to the boundary or skipped.
 - Which lock-screen detail level is the privacy-preserving default.
-- Whether a habit can have more than one reminder per occurrence. Default proposal: one normal reminder initially.
+- Which categories are active in the first increment. Default: one normal/start reminder initially, with the remaining canonical stages represented for later activation.
 
 ### Non-goals
 
@@ -617,6 +665,8 @@ As a user, I can choose respectful reminder behavior for my habits and know remi
 
 **Suggested labels:** `feature`, `mobile`, `web`, `notifications`, `ux`, `backlog`
 
+**Current execution note (2026-09-01):** Implement and validate the web in-app prompt increment now. Mobile local scheduling, native permission behavior, and physical-device deep links are deferred to the user's mobile pass and remain required before product-wide reminder completion.
+
 ### Outcome
 
 Users receive useful reminders through the clients they already use, and each reminder opens the exact relevant action instead of a generic home screen.
@@ -627,14 +677,14 @@ As a user, I can act on a timely reminder, postpone it appropriately, or see tha
 
 ### Scope
 
-- Mobile first increment:
+- Deferred user-owned mobile increment:
   - request notification permission only after contextual user consent;
   - synchronize eligible reminder intents and schedule/cancel local notifications;
   - deep-link into the referenced Today occurrence or recovery action;
   - handle notification tap from foreground, background, and terminated states where the platform supports it;
   - expose permission-denied guidance without repeated nagging;
   - reschedule after timezone, plan, completion, or permission changes.
-- Web first increment:
+- Current web increment:
   - provide an in-app reminder/prompt surface based on the same reminder projection;
   - deep-link to the relevant Today action;
   - avoid promising background delivery when the site is closed.
@@ -644,7 +694,7 @@ As a user, I can act on a timely reminder, postpone it appropriately, or see tha
 
 ### Acceptance criteria
 
-- An eligible mobile reminder is scheduled once and opens the correct occurrence.
+- Web prompts use the authoritative reminder identity and open the correct occurrence. Mobile scheduling-once remains a deferred acceptance criterion.
 - Completing or rescheduling an occurrence removes or invalidates its pending notification.
 - Permission denial leaves the app usable and gives a deliberate settings path.
 - Reinstall, logout, account switch, and timezone change do not leak or misattribute scheduled notifications.
@@ -655,10 +705,10 @@ As a user, I can act on a timely reminder, postpone it appropriately, or see tha
 
 ### Required tests
 
-- Mobile unit/integration tests for projection-to-schedule mapping, cancellation, permission states, account switch, and deep-link routing.
+- Deferred mobile tests for projection-to-schedule mapping, cancellation, permission states, account switch, and deep-link routing.
 - Web tests for prompt eligibility, navigation, stale state, and completion updates.
 - Backend tests for any reminder action command.
-- Physical Android smoke tests for foreground/background/terminated taps, timezone changes, and completion cancellation.
+- User-owned physical Android smoke tests for foreground/background/terminated taps, timezone changes, and completion cancellation.
 - Document iOS verification separately if an iOS development environment is not available in the implementing workspace.
 
 ### Dependencies
@@ -686,7 +736,7 @@ Remote push delivery, device registration tokens, provider credentials, and serv
 
 ### Outcome
 
-Orbit can summarize a user's week in a transparent way that rewards sustainable follow-through, balance, and recovery without rewarding raw volume or punishing smaller valid versions.
+Orbit can summarize a user's week in a transparent way that rewards sustainable follow-through, recovery, balance, and protected boundaries without rewarding raw volume or punishing smaller valid versions.
 
 ### User story
 
@@ -695,11 +745,12 @@ As a user, I can understand how my week went, why my score changed, and what one
 ### Scope
 
 - Define a versioned scoring specification before implementing UI.
-- Calculate a 0–100 weekly score from authoritative occurrence, completion, target, life-area, and recovery evidence.
+- Calculate a 0–100 weekly score from authoritative occurrence, completion, target, life-area, recovery, and boundary evidence.
 - Represent evidence in an explainable breakdown, at minimum:
   - planned/eligible commitments and completed commitments;
   - life-area coverage or balance;
   - recovery behavior;
+  - protected-boundary behavior;
   - excluded, corrected, or still-pending evidence;
   - human-readable reasons and one bounded improvement suggestion.
 - Cap contribution at declared targets so additional volume cannot farm points.
@@ -709,15 +760,18 @@ As a user, I can understand how my week went, why my score changed, and what one
 - Decide whether open weeks are calculated live and closed weeks are snapshotted. If snapshots are persisted, version the formula and define correction/recalculation behavior.
 - Keep scoring deterministic and independently testable. Avoid opaque personalization or AI.
 
-### Recommended initial model for product validation
+### Canonical initial model for product validation
 
-Use three understandable components rather than a single unexplained number:
+Use four understandable, versioned components:
 
-- **Follow-through:** bounded completed commitments divided by eligible planned commitments.
-- **Balance:** coverage across the user's active, weighted life areas and good-enough expectations.
-- **Recovery:** recognition for returning through a valid rescue or recovery opportunity.
+| Component | Weight | Meaning |
+| --- | ---: | --- |
+| Commitments | 45% | Bounded completed commitments divided by eligible planned commitments |
+| Recovery | 25% | Intentional return through valid rescue or recovery evidence |
+| Life balance | 20% | Coverage across active weighted life areas and their good-enough weekly minimums |
+| Boundaries | 10% | Planned protected transitions respected |
 
-Exact weights are a product decision and must be versioned. The implementation issue should include worked examples before code is merged. Empty weeks, newly onboarded users, archived plans, vacations/pauses if supported, late sync, and corrections need explicit examples.
+These weights are the version 1 direction. Worked examples must still resolve rounding, open/closed-week behavior, plan edits, duplicate recovery credit, and corrections before code is merged. Empty weeks, newly onboarded users, archived plans, vacations/pauses if supported, late sync, and corrections need explicit examples.
 
 ### Acceptance criteria
 
@@ -742,12 +796,13 @@ Exact weights are a product decision and must be versioned. The implementation i
 
 - `CPE-04`.
 - `CPE-06` for recovery contribution.
-- The good-enough expectation decision from `CPE-02`/`CPE-03`.
+- The life-area minimum and habit-target decisions from `CPE-02`/`CPE-03`.
 - `CPE-01` for week and timezone settings.
+- `CPE-14` for boundary evidence.
 
 ### Product decisions to confirm in this issue
 
-- Component weights and rounding.
+- Rounding and precision for the canonical component weights.
 - How life-area importance affects balance.
 - Treatment of plan changes during a week.
 - Whether and when a week becomes immutable.
@@ -777,7 +832,7 @@ As a user, I can review what worked without shame, celebrate sustainable behavio
 
 ### Scope
 
-- Add a Progress experience on web and mobile containing:
+- Add the Progress experience on web now and preserve equivalent shared contracts for later mobile parity, containing:
   - current/previous week selection within a bounded range;
   - Rhythm Score and its component explanations;
   - life-area balance visualization;
@@ -814,14 +869,14 @@ As a user, I can review what worked without shame, celebrate sustainable behavio
 - Reopening a completed review is safe and does not award duplicate milestones.
 - A due review never hides a more urgent Today or recovery action.
 - Empty or insufficient-evidence weeks display guidance rather than a punitive zero.
-- Web and mobile expose equivalent score meaning, evidence, and adjustment actions.
+- Web exposes complete score meaning, evidence, and adjustment actions. Equivalent mobile presentation remains deferred to the user.
 
 ### Required tests
 
 - Application tests for review eligibility, evidence composition, milestone idempotency, owner/tenant isolation, and correction behavior.
-- Focused client tests for score explanation, week navigation, empty evidence, milestone display, review completion, and adjustment deep links.
+- Focused web tests for score explanation, week navigation, empty evidence, milestone display, review completion, and adjustment deep links. Mobile equivalents remain deferred.
 - Accessibility checks for charts/visualizations and reduced-motion behavior.
-- Manual cross-client test: complete on mobile, review on web, adjust plan, and see the next mobile Today state.
+- Deferred user-owned cross-client test: complete on mobile, review on web, adjust the plan, and see the next mobile Today state.
 
 ### Dependencies
 
@@ -836,6 +891,203 @@ As a user, I can review what worked without shame, celebrate sustainable behavio
 - Unlimited XP levels.
 - AI coaching.
 - Replacing the user's plan automatically.
+
+---
+
+## CPE-11 — Deliver the Day and Week Orbit Calendar
+
+**Suggested labels:** `feature`, `product`, `backend`, `web`, `calendar`, `backlog`
+
+### Outcome
+
+The user plans and understands habit-linked commitments on Orbit's primary planning surface rather than treating Today as the entire calendar.
+
+### Scope
+
+- Add bounded Day and Week projections with life-area context, local time, buffers, windows, and accepted/proposed state.
+- Define the initial fixed, flexible, floating, and opportunity-based semantics needed by the foundational journey.
+- Support truthful reschedule, intentional release, and cancellation behavior without deleting history.
+- Keep planned placement semantically distinct from execution evidence and expose enough data for later planning-accuracy review.
+- Provide informative overlap/capacity warnings and accessible web interaction; do not silently reject a plan unless a domain invariant is violated.
+- Preserve user confirmation for every material change. Drag-and-drop may be progressive enhancement over an accessible keyboard/form path.
+
+### Acceptance criteria
+
+- Day and Week show the same authoritative occurrences as Today for the same user-local interval.
+- Moving, releasing, or cancelling an occurrence follows documented concurrency/idempotency rules and cannot mutate another user's data.
+- Proposed items are visually and contractually distinct from accepted items.
+- Time-zone and daylight-saving boundaries remain deterministic.
+- Calendar meaning remains available without drag-and-drop, color alone, or pointer-only interaction.
+
+### Dependencies
+
+- `CPE-01`, `CPE-03`, and the delivered occurrence/Today foundation.
+
+### Non-goals
+
+- General-purpose project/task management.
+- Month view, external-calendar synchronization, or autonomous optimization in the first increment.
+
+---
+
+## CPE-12 — Add curated activity templates and contextual discovery
+
+**Suggested labels:** `feature`, `product`, `backend`, `web`, `recommendations`, `backlog`
+
+### Outcome
+
+The user can choose a concrete activity inside an existing habit when the broad intention alone is not actionable.
+
+### Scope
+
+- Define curated activity templates with bounded context such as duration, setting, preparation, materials, participants, energy, recent use, and rating.
+- Show a small explained set in relevant habit, Today, or Calendar context.
+- Support Try now, Schedule, Save, Defer, Reject, and category suppression where applicable.
+- State why the suggestion appeared, estimated cost, and whether it adds, replaces, reduces, or reschedules a commitment.
+- Prefer improving an existing habit before proposing another habit.
+
+### Acceptance criteria
+
+- A template can become a structured occurrence only after explicit confirmation.
+- Dismissal/feedback is owner-scoped and influences deterministic future ranking without hiding historical execution evidence.
+- No AI call, hidden calendar mutation, or sensitive free-form data is required for the first increment.
+
+### Dependencies
+
+- Existing Habit/Today foundations and `CPE-11` for scheduling actions.
+
+### Non-goals
+
+- AI-generated activities, autonomous coaching, or an unbounded public catalog.
+
+---
+
+## CPE-13 — Establish Momentum Points, Habit Rhythm, levels, and daily goals
+
+**Suggested labels:** `feature`, `product`, `backend`, `web`, `gamification`, `backlog`
+
+### Outcome
+
+Meaningful real-world action receives immediate, understandable feedback without turning Orbit into a punitive streak or click game.
+
+### Scope
+
+- Keep Momentum Points, frequency-aware Habit Rhythm, Habit Level, daily goals, quests, milestones, and Rhythm Score as explicit separate concepts.
+- Add versioned/idempotent point awards for qualifying completion, rescue, recovery, boundary, review, and bounded goal behavior.
+- Add Habit Development stages: Launch, Build, Stabilize, Strengthen, Maintain, and Evolve based on evidence over time rather than points alone.
+- Show only a small number of daily goals and bound credit by declared commitments so extra volume cannot be farmed.
+- Keep core habit, reminder, recovery, reporting, privacy, and accessibility capabilities independent of points.
+
+### Acceptance criteria
+
+- Replaying the same evidence cannot award duplicate points, milestones, or level advancement.
+- Full and configured Minimum are both valid commitment outcomes even if their immediate point awards differ.
+- A miss/recovery sequence can never be worth more than normally completing all original opportunities.
+- Frequency-aware rhythm does not punish a non-daily habit on an arbitrary day.
+
+### Dependencies
+
+- `CPE-04` and `CPE-06`; boundary/review awards activate only when their evidence exists.
+
+### Non-goals
+
+- Public leaderboards, punitive lives/hearts, purchasable progress, unlimited XP, or rewards for time spent inside Orbit.
+
+---
+
+## CPE-14 — Protect boundaries with private resume cards
+
+**Suggested labels:** `feature`, `product`, `backend`, `web`, `privacy`, `backlog`
+
+### Outcome
+
+The user can stop an absorbing activity, protect an intended transition, and preserve enough private context to resume safely later.
+
+### Scope
+
+- Model a planned boundary between activities or life areas and record whether the transition was respected.
+- Allow an optional private resume card with minimal continuation context.
+- Surface relevant transition action in Today/Now and Calendar without exposing resume-card text in logs or privacy-unsafe notifications.
+- Preserve historical evidence for review and the Boundaries component of Rhythm Score.
+
+### Acceptance criteria
+
+- Boundary evidence is owner/tenant scoped, idempotent, time-zone correct, and distinguishable from ordinary task completion.
+- Resume-card content is never required, never used for authorization/scoring text interpretation, and omitted from routine logs.
+- The user can retrieve or dismiss the card without changing historical boundary evidence.
+
+### Dependencies
+
+- `CPE-11`; optional reminder integration depends on `CPE-07`.
+
+### Non-goals
+
+- Device surveillance, application blocking, automatic activity detection, or AI interpretation of private notes.
+
+---
+
+## CPE-15 — Generate a deterministic editable weekly proposal
+
+**Suggested labels:** `feature`, `product`, `backend`, `web`, `planning`, `backlog`
+
+### Outcome
+
+The user receives a useful first draft for the coming week while retaining control over every accepted calendar change.
+
+### Scope
+
+- Generate a deterministic proposal from fixed/locked commitments, active habits, targets, windows, buffers, boundaries, and current priorities.
+- Keep proposal items separate from accepted occurrences and include placement explanations, warnings, capacity/balance summary, and unplaced commitments.
+- Allow editing, partial acceptance, locks, targeted regeneration of unlocked items, and rejection without mutating accepted history.
+- Feed accepted outcomes back into later planning-accuracy review.
+
+### Acceptance criteria
+
+- Identical versioned inputs produce an equivalent proposal and explanation.
+- No proposal changes the accepted Calendar without explicit item-level or whole-plan confirmation.
+- Fixed/locked items and prohibited windows cannot be violated silently.
+- Regeneration leaves locked and already accepted items untouched.
+
+### Dependencies
+
+- `CPE-03`, `CPE-11`, and enough target/profile data from `CPE-01`/`CPE-02`. Review-informed adaptation uses `CPE-09`/`CPE-10` when available.
+
+### Non-goals
+
+- AI generation, advanced constraint optimization, or a fully autonomous calendar in the first increment.
+
+---
+
+## CPE-16 — Expand mobile offline usefulness and local reminder parity
+
+**Suggested labels:** `feature`, `mobile`, `offline`, `notifications`, `backlog`
+
+**Execution boundary:** This is a user-owned follow-up. Do not block current backend/web work on it or claim product-wide offline/reminder completion before it is implemented and physically verified.
+
+### Outcome
+
+Mobile Today, Calendar, habits, completion, recovery, score, and local reminders remain useful without continuous connectivity and converge safely with authoritative server state.
+
+### Scope
+
+- Extend the existing completion-specific working copy only for bounded product journeys with demonstrated offline value.
+- Persist durable user intent with stable mutation IDs and explicit pending, retryable, accepted, and needs-attention states.
+- Schedule/cancel occurrence-aware local reminders and deep links while keeping operating-system permission/device state outside account-domain truth.
+- Handle logout, reinstall, account switch, time-zone change, stale links, and late cross-client evidence without leaking data or silently discarding intent.
+
+### Acceptance criteria
+
+- Airplane-mode actions survive restart and reconcile exactly once when connectivity/authentication returns.
+- Local reminders are scheduled once, invalidated by completion/reschedule/archive, and open truthful current state.
+- Physical Android tests cover foreground/background/terminated taps and account/time-zone transitions; iOS is documented separately when available.
+
+### Dependencies
+
+- The relevant backend/web slice, `CPE-05`, and `CPE-07`/`CPE-08` for reminders.
+
+### Non-goals
+
+- A generic synchronization framework, collaborative editing, remote push infrastructure, or guarantees beyond operating-system capabilities.
 
 ---
 
@@ -865,6 +1117,7 @@ Every issue created from this document should include the relevant items below.
 
 ### Mobile
 
+- Mobile items in the current backlog remain product requirements but are deferred to the user's mobile pass; they do not block a backend/web slice.
 - Reuse the existing OpenIddict tokens, Axios interceptor, Redux Toolkit persistence, React Navigation, NativeWind, Paper, and localization conventions.
 - Keep tokens in secure storage and product working-copy data separate.
 - Test against a physical Android device and LAN API path for mobile/network changes.
@@ -875,12 +1128,13 @@ Every issue created from this document should include the relevant items below.
 
 - Add domain tests for invariants and transition matrices.
 - Prefer application/repository integration tests for ABP behavior, authorization, EF mappings, and multi-tenancy.
-- Add focused web and mobile tests for the delivered workflow.
-- Test client mutation idempotency, concurrency, late retry, and cross-client consistency wherever commands are added.
+- Add focused web tests for the current delivered workflow and record equivalent mobile tests as deferred until the user resumes mobile work.
+- Test mutation idempotency and concurrency now; retain late mobile retry and cross-client consistency as explicit deferred checks wherever commands are added.
 - Test user-local date/week behavior at timezone and daylight-saving boundaries.
 - Keep application projections bounded and avoid client-side N+1 request patterns.
 - Log operational failures without habit titles, notes, tokens, or other unnecessary private data.
 - Add observability sufficient to diagnose command/replay/reminder failures without introducing external analytics as an undeclared dependency.
+- Localize new product copy in English and Arabic and verify RTL layout, keyboard/assistive behavior, reduced motion, and contrast on the web surface.
 - Update `docs/domain-glossary.md`, `docs/vertical-slices.md`, `docs/progress.md`, and `docs/testing.md` only when implementation begins or product decisions become authoritative.
 
 ## Deferred follow-ups explicitly outside this epic
@@ -901,9 +1155,9 @@ These ideas may eventually build on the connected loop but should not be silentl
 
 These questions do not block placing the epic in the backlog. They must be answered in the named issue before that behavior is implemented:
 
-1. What is the precise model and unit for a life area's good-enough weekly expectation? Resolve in `CPE-02`/`CPE-03`.
-2. Which occurrence version should Today recommend in normal, constrained, and recovery contexts? Resolve in `CPE-04`/`CPE-06` with worked examples.
+1. What are the precise input unit and novice-facing copy for a life area's good-enough weekly minimum and a habit's minimum acceptable frequency? Resolve in `CPE-02`/`CPE-03`; their distinct product roles are already decided.
+2. Which configured occurrence version should Today recommend in normal, constrained, and recovery contexts? Resolve in `CPE-04`/`CPE-06` with worked examples; Restart remains recovery-only.
 3. How long are same-day rescue and later recovery windows? Resolve in `CPE-06`.
-4. What are the initial reminder defaults, quiet-hour behavior, and privacy-safe lock-screen copy? Resolve in `CPE-07`.
-5. What are the initial Rhythm Score components, weights, rounding, and correction rules? Resolve in `CPE-09`.
-6. Which initial milestones reinforce sustainable behavior without becoming streak pressure? Resolve in `CPE-10`.
+4. What are the initial reminder defaults, quiet-hour behavior, privacy-safe copy, and first active reminder category? Resolve in `CPE-07`.
+5. What rounding, plan-change, open/closed-week, correction, and recovery-double-counting rules complete the canonical 45/25/20/10 score direction? Resolve in `CPE-09`.
+6. Which initial point awards, daily goals, and milestones reinforce sustainable behavior without becoming streak pressure? Resolve in `CPE-13`/`CPE-10`.
