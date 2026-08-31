@@ -7,3 +7,4 @@ export { default as ForgotPasswordScreen } from './ForgotPassword/ForgotPassword
 export { default as ResetPasswordScreen } from './ResetPassword/ResetPasswordScreen';
 export { default as ProfilePictureScreen } from './ProfilePicture/ProfilePictureScreen';
 export { default as SettingsScreen } from './Settings/SettingsScreen';
+export { default as LifeAreasScreen } from './LifeAreas/LifeAreasScreen';

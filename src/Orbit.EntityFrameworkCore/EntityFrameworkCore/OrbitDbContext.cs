@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Volo.Abp.AuditLogging.EntityFrameworkCore;
 using Orbit.AppUsers;
+using Orbit.LifeAreas;
 using Volo.Abp.BackgroundJobs.EntityFrameworkCore;
 using Volo.Abp.BlobStoring.Database.EntityFrameworkCore;
 using Volo.Abp.Data;
@@ -34,6 +35,7 @@ public class OrbitDbContext :
     /* Add DbSet properties for your Aggregate Roots / Entities here. */
 
     public DbSet<AppUser> AppUsers { get; set; }
+    public DbSet<LifeArea> LifeAreas { get; set; }
 
     #region Entities from the modules
 
@@ -103,6 +105,16 @@ public class OrbitDbContext :
             b.Property(x => x.Surname).HasMaxLength(AppUserConsts.MaxSurnameLength);
             b.Property(x => x.PhoneNumber).HasMaxLength(AppUserConsts.MaxPhoneNumberLength);
             b.HasIndex(x => x.UserName);
+        });
+
+        builder.Entity<LifeArea>(b =>
+        {
+            b.ToTable(OrbitConsts.DbTablePrefix + "LifeAreas", OrbitConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.Name).IsRequired().HasMaxLength(LifeAreaConsts.MaxNameLength);
+            b.Property(x => x.NormalizedName).IsRequired().HasMaxLength(LifeAreaConsts.MaxNameLength);
+            b.HasIndex(x => new { x.ScopeId, x.OwnerId, x.NormalizedName }).IsUnique();
+            b.HasIndex(x => new { x.ScopeId, x.OwnerId, x.IsArchived, x.DisplayOrder });
         });
 
         //builder.Entity<YourEntity>(b =>

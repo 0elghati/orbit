@@ -8,6 +8,7 @@ import { LocalizationContext } from '../contexts/LocalizationContext';
 import HomeStackNavigator from './HomeNavigator';
 import SettingsStackNavigator from './SettingsNavigator';
 import AccountStackNavigator from './AccountNavigator';
+import LifeAreasStackNavigator from './LifeAreasNavigator';
 
 const Tab = createBottomTabNavigator();
 
@@ -41,6 +42,15 @@ export default function BottomTabNavigator() {
           title: t('::Menu:Home'),
           tabBarIcon: ({ focused, color, size }) => (
             <Ionicons name={focused ? 'home' : 'home-outline'} size={size} color={color} />
+          ), }}
+      />
+      <Tab.Screen
+        name="LifeAreasTab"
+        component={LifeAreasStackNavigator}
+        options={{
+          title: 'Life areas',
+          tabBarIcon: ({ focused, color, size }) => (
+            <Ionicons name={focused ? 'planet' : 'planet-outline'} size={size} color={color} />
           ), }}
       />
       <Tab.Screen

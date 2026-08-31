@@ -2,6 +2,7 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
 export type BottomTabParamList = {
   HomeTab: undefined;
+  LifeAreasTab: undefined;
   SettingsTab: undefined;
   AccountTab: undefined;
 };
@@ -12,6 +13,10 @@ type HomeStackParamList = {
 
 type SettingsStackParamList = {
   Settings: undefined;
+};
+
+export type LifeAreasStackParamList = {
+  LifeAreas: undefined;
 };
 
 type AccountStackParamList = {

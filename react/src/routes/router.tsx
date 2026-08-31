@@ -14,6 +14,7 @@ import { ForgotPasswordPage } from '@/pages/account/ForgotPasswordPage'
 import { ResetPasswordPage } from '@/pages/account/ResetPasswordPage'
 import { IdentityLayout } from '@/components/identity/IdentityLayout'
 import { UsersPage } from '@/pages/identity/UsersPage'
+import { LifeAreasPage } from '@/pages/life-areas/LifeAreasPage'
 import { authGuard, createPermissionGuard } from '@/lib/routing/guards'
 
 const rootRoute = createRootRoute({
@@ -36,6 +37,13 @@ const forbiddenRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/403',
   component: ForbiddenPage,
+})
+
+const lifeAreasRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/life-areas',
+  component: LifeAreasPage,
+  beforeLoad: authGuard,
 })
 
 const accountLayoutRoute = createRoute({
@@ -113,6 +121,7 @@ const identityRoute = identityLayoutRoute.addChildren([
 const routeTree = rootRoute.addChildren([
   indexRoute,
   forbiddenRoute,
+  lifeAreasRoute,
   accountRoute,
   identityRoute,
 ])

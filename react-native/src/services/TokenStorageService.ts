@@ -5,7 +5,7 @@ import type { Token } from '../types/auth';
 
 const TOKEN_KEY = 'orbit.auth.token';
 
-const isUsableToken = (token: Token) => Boolean(token.access_token && token.refresh_token);
+const isUsableToken = (token?: Token) => Boolean(token?.access_token && token?.refresh_token);
 
 export async function loadToken(): Promise<Token | null> {
   try {
@@ -20,7 +20,7 @@ export async function loadToken(): Promise<Token | null> {
   }
 }
 
-export async function saveToken(token: Token): Promise<void> {
+export async function saveToken(token?: Token): Promise<void> {
   if (!isUsableToken(token)) {
     await clearToken();
     return;

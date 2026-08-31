@@ -6,8 +6,8 @@ Last updated: 2026-08-31
 | --- | --- | --- |
 | 0. Foundation | **Done** | Layered ABP backend, React web, Expo mobile, Docker/PostgreSQL runtime, product identity, and project-local agent skills are present. |
 | 1. Authentication and owner boundary | **Done** | Mobile authorization-code + PKCE, device-keystore tokens, strict redirect seeding, authenticated current-user endpoint, and integration tests. Mobile login requires an Expo development build because Expo Go cannot own the `orbit://` callback. |
-| 2. Life areas | In progress | Tenant/user-owned aggregate, API, web/mobile management, migration, and tests. |
-| 3. Habits and versions | Pending | Requires life areas. |
+| 2. Life areas | **Done** | Owner/tenant-scoped aggregate, normalized uniqueness, archive/restore, ordering/importance, PostgreSQL migration, web/mobile management, and domain/integration/UI tests. |
+| 3. Habits and versions | In progress | Habit aggregate with exactly one Full, Minimum, and Restart version, API, editors, migration, and tests. |
 | 4. Scheduled occurrences and Today | Pending | Requires habits and explicit local-date rules. |
 | 5. Completion and offline synchronization | Pending | Requires stable occurrence identity. |
 | 6. Miss, rescue, and recovery | Pending | Requires completion transitions. |

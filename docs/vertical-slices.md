@@ -22,7 +22,7 @@ A slice produces one reviewable user outcome through the affected path: web/mobi
 
 - Backend ownership, normalized unique names, ordering, importance, archive rules, mutation-id idempotency, EF mapping, and permissions are authoritative.
 - Web exposes a permission-aware management screen.
-- Mobile maintains a SQLite working copy and queued mutations for local-first reads and safe retry.
+- Web and mobile expose the same owner-scoped management workflow. Durable offline mutation replay is reserved for the later synchronization slice.
 - Tests cover invariants, ownership, idempotency, application behavior, and focused UI behavior.
 
 ## 3. Habits and versions

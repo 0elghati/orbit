@@ -40,5 +40,9 @@
     "AppUser:Users": "Users",
     "Permission:AdminConsole.Access": "Admin Console",
     "Permission:AdminConsole.Customization": "Customization"
+    ,
+    "Orbit:LifeAreas:NameAlreadyExists": "A life area named '{Name}' already exists.",
+    "Orbit:LifeAreas:ImportanceOutOfRange": "Importance must be between 1 and 5.",
+    "Orbit:LifeAreas:DisplayOrderOutOfRange": "Display order cannot be negative."
   }
 }

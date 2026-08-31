@@ -2,5 +2,7 @@
 
 public static class OrbitDomainErrorCodes
 {
-    /* You can add your business exception error codes here, as constants */
+    public const string LifeAreaNameAlreadyExists = "Orbit:LifeAreas:NameAlreadyExists";
+    public const string LifeAreaImportanceOutOfRange = "Orbit:LifeAreas:ImportanceOutOfRange";
+    public const string LifeAreaDisplayOrderOutOfRange = "Orbit:LifeAreas:DisplayOrderOutOfRange";
 }

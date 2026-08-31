@@ -17,7 +17,7 @@ async function revokeToken(
     token_type_hint: tokenTypeHint,
   })
 
-  await fetch(new URL('connect/revocat', getOAuthConfig().issuer).toString(), {
+  await fetch(new URL('connect/revocation', getOAuthConfig().issuer).toString(), {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body,

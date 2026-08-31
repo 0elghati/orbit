@@ -230,7 +230,7 @@ describe('AuthContext', () => {
 
     expect(fetchMock).toHaveBeenCalledTimes(2)
     expect(fetchMock.mock.calls[0][0]).toBe(
-      'https://auth.example.com/connect/revocat'
+      'https://auth.example.com/connect/revocation'
     )
     expect(String((fetchMock.mock.calls[0][1] as RequestInit).body)).toContain(
       'token=access-token'
