@@ -26,10 +26,10 @@ export interface HabitInput {
   preferredTime?: string | null
   fullTitle: string
   fullTargetMinutes: number
-  minimumTitle: string
-  minimumTargetMinutes: number
-  restartTitle: string
-  restartTargetMinutes: number
+  minimumTitle?: string | null
+  minimumTargetMinutes?: number | null
+  restartTitle?: string | null
+  restartTargetMinutes?: number | null
 }
 
 export function getHabits(includeArchived = false) {
