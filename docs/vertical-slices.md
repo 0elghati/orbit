@@ -28,7 +28,7 @@ The current aggregate is a valid foundation. A later planning slice adds the can
 
 **Delivered baseline:** a habit belongs to an active life area and has cadence, lifecycle, ownership, and version rules.
 
-**Current contract:** commit `a198b5e` made Full the only required action and Minimum/Restart optional, while retaining existing deliberately configured versions. The remaining Slice 6 web experience must expose Minimum only by choice and keep Restart out of normal creation/Today context.
+**Current contract:** commit `a198b5e` made Full the only required action and Minimum/Restart optional, while retaining existing deliberately configured versions. Slice 6 exposes Minimum only by choice and keeps Restart out of normal creation/Today context.
 
 ### 4. Scheduled occurrences and Today — Done
 
@@ -46,23 +46,25 @@ The current aggregate is a valid foundation. A later planning slice adds the can
 
 ## Current web-first sequence
 
-### 6. Guided First Orbit activation — Backend done; web in progress
+### 6. Guided First Orbit activation — Done for backend/web; mobile deferred
 
 **Outcome:** a brand-new, non-technical user moves from sign-in to one meaningful Today action without learning the resource model.
 
 - Commit `a198b5e` delivers the owner/tenant-safe `RhythmProfile`, migration, optional adaptive-version contract, resumable/idempotent First Orbit application service, and backend verification.
-- The React web work now guides timezone, one life area, one concrete outcome, one default action, realistic cadence, optional smaller action, confirmation, and Today.
-- The web flow must expose Minimum only through a benefit-led choice and must not request or show Restart during normal activation.
-- Complete focused React tests, browser smoke validation, and safe handling for existing users before marking the web slice done.
+- Commit `9efcb56` adds an explicit one-time kickoff occurrence, so immediate activation never changes the recurring weekday schedule the user selected.
+- Commit `41587a4` delivers the protected, resumable React journey through timezone, one life area, one concrete outcome, one default action, realistic cadence, optional smaller action, confirmation, and Today.
+- Minimum appears only through a benefit-led choice. Restart is neither requested nor shown during normal activation. Existing users with a plan receive a safe continuation state.
+- Focused backend/web tests and the complete gate pass. Browser smoke reached the rebuilt public shell and real host login form; credentialed manual acceptance remains an operator step.
 - Mobile flow and physical-device parity remain deferred to the user.
 
-### 7. Connected My Rhythm plan
+### 7. Connected My Rhythm plan — Read-only foundation delivered; planning controls next
 
 **Outcome:** the user understands life areas, habits, targets, schedules, adaptive versions, and reminder coverage as one plan rather than disconnected CRUD screens.
 
-- Add life-area good-enough weekly minimums and keep them distinct from habit targets/minimum acceptable frequency.
-- Provide contextual create/edit, bounded projection, week preview, archive visibility, and safe legacy routes.
-- Introduce primary navigation for Today, My Rhythm, Calendar, Progress, and Account.
+- Commits `311f46d` and `4d99648` deliver a bounded owner/tenant-safe projection, exact totals independent of detail truncation, grouped active areas/actions, a seven-day cadence preview, ordinary-language adaptive versions, contextual add-action entry, and safe legacy management routes.
+- My Rhythm is now primary navigation; disconnected Life Areas and Habits entries are no longer the user's main planning model. Today and Account remain primary, while Calendar and Progress arrive with their owning slices.
+- The delivered increment is intentionally read-only except for contextual links into existing management flows. It does not pretend that weekly minimums, targets, or reminder coverage already exist.
+- Next, add life-area good-enough weekly minimums and habit targets as distinct concepts, reminder coverage, contextual edit/return behavior, archive management, preview-before-confirmation, and overload guidance.
 
 ### 8. Miss, rescue, intentional release, and recovery
 

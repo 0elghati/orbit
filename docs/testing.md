@@ -26,22 +26,24 @@ The .NET solution intentionally contains base test assemblies with no directly d
 
 Use the smallest focused test first while iterating, then run this complete backend/web gate before reporting a slice complete. React Native type checks are not part of the current gate unless the user explicitly resumes mobile work.
 
-## Delivered-baseline browser smoke test
+Latest complete gate on 2026-09-01: 10 domain tests, 30 concrete EF Core/application integration tests, and 91 React tests across 16 files passed; React lint and production build also passed.
 
-This describes the delivered pre-Slice-6 screens. Commit `a198b5e` already evolved the backend to required Full and optional Minimum/Restart; the concurrent Slice 6 React flow must replace any remaining mandatory three-version web behavior.
+## Current browser smoke test
+
+The browser path now uses novice-facing action language. Full is required internally, Minimum exists only when configured as a smaller option, and Restart is not a normal Today choice.
 
 1. From the repository root, run `.\etc\docker\run-docker.ps1`.
 2. Open `http://localhost:5173` and sign in with `admin` / `1q2w3E*`.
-3. Create a life area, then create a habit inside it. Keep the current weekday selected.
-4. Return to Home and verify the occurrence appears in Today.
-5. Complete Full or Minimum and verify Today replaces the actions with accepted historical evidence.
-6. Refresh Home and verify the same occurrence remains completed without duplication.
-7. Edit the selected habit-version title, then verify the historical completion retains its original title and minutes.
-8. Archive the habit or life area and verify it is not materialized for a new local date.
+3. For a user who already has a plan, open **My Rhythm** and verify life areas, their actions, cadence, adaptive options, exact summary counts, and seven-day preview are connected on one screen.
+4. Use **Add action** from a life area and verify that area is preselected in the focused management form. Return to My Rhythm; legacy `/life-areas` and `/habits` URLs must still fail safely or load intentionally.
+5. Return to Home and verify the due occurrence appears in Today.
+6. Complete the usual action or configured smaller option and verify Today replaces the actions with accepted historical evidence.
+7. Refresh Home and verify the same occurrence remains completed without duplication.
+8. Archive the habit or life area and verify it is not materialized for a new local date. Habit-version editing and the corresponding manual history check remain pending with contextual editing.
 
 ## Slice 6 web acceptance smoke test
 
-The backend portion is implemented and verified in commit `a198b5e`. Run this smoke test after the concurrent React flow is ready:
+The backend/web journey is implemented in commits `a198b5e`, `9efcb56`, and `41587a4`:
 
 1. Sign in as a user with no Orbit product data and receive a resumable guided first step rather than empty administration screens.
 2. Confirm time zone and week start, choose one life area, and name one clear default action.
@@ -49,8 +51,21 @@ The backend portion is implemented and verified in commit `a198b5e`. Run this sm
 4. Repeat with **Add a smaller option for difficult days** enabled and verify only Minimum becomes configurable.
 5. Verify Restart is not requested during onboarding and is absent from normal Today actions.
 6. Navigate backward, refresh, and retry accepted steps; verify no duplicate life area, habit, or occurrence is created.
-7. Confirm the resulting occurrence appears in Today or that the UI truthfully explains its first due date.
+7. Confirm the review explains the one-time kickoff, the resulting occurrence appears in Today, and today was not added to the recurring weekday schedule. Later recurring occurrences must still follow the selected cadence. The backend source is persisted for later product explanations but is not currently rendered on Today.
 8. Verify an existing user with deliberately configured Minimum/Restart versions receives a safe confirmation path and retains those versions.
+
+## Slice 7a My Rhythm acceptance smoke test
+
+1. Open My Rhythm with no active areas and verify a single useful start action, not disconnected empty lists.
+2. With active areas and actions, verify exact top-level totals remain correct even if detail results are bounded, and verify truncation is disclosed rather than misreported as no actions.
+3. Verify every action is visibly associated with its life area and exposes cadence, preferred time, usual action, and only a deliberately configured smaller option.
+4. Verify Restart is absent from the ordinary plan and preview.
+5. Verify the seven-day preview uses the profile's week start, each action's weekday cadence, and its stored preferred local time. Timezone-aware Calendar placement remains a later slice.
+6. Verify an uncovered life area offers a contextual add-action route that preselects the area.
+7. Verify loading, retryable error with retry, and management-link states. Owner/tenant isolation remains backend-authoritative and covered by application integration tests.
+8. Treat weekly minimums, habit targets, reminders, contextual editing, and preview-before-save as pending Slice 7b behavior; the screen must not fabricate them.
+
+The 2026-09-01 unattended browser smoke verified the rebuilt public product promise and that Login automatically carries `__tenant=` for host context, reaching the real ABP login form despite a stale tenant cookie. It did not enter account credentials. The primary authenticated First Orbit, Today, and My Rhythm paths are covered by focused React tests and backend integration tests until an operator completes the credentialed manual path.
 
 ## Browser expectations for later slices
 

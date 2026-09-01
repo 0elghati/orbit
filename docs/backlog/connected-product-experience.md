@@ -5,7 +5,7 @@
 - **Status:** Reconciled product backlog; implementation follows the web-first sequence in `docs/vertical-slices.md`.
 - **Priority:** Dependency-ordered, without delivery dates. Product-owner priority may still reorder independent work.
 - **Purpose:** Provide issue-ready requirements for turning Orbit's existing life-area, habit, and occurrence foundations into a connected onboarding, execution, recovery, reminder, and reflection workflow.
-- **Current baseline:** Authentication, owner-scoped life areas, optional adaptive habit versions, scheduled Today occurrences, actionable Full/Minimum completion, immutable completion evidence, and a completion-specific mobile outbox are implemented. Commit `a198b5e` also delivers `RhythmProfile`, its migration, and the resumable First Orbit backend service. The concurrent React flow remains in progress.
+- **Current baseline:** Authentication, owner-scoped life areas, optional adaptive habit versions, scheduled Today occurrences, actionable Full/Minimum completion, immutable completion evidence, and a completion-specific mobile outbox are implemented. First Orbit is complete for backend/web through `a198b5e`, `9efcb56`, and `41587a4`. A bounded connected My Rhythm read model and web screen are delivered through `311f46d` and `4d99648`; planning controls remain incremental work.
 - **Sources:** Product direction discussed on 2026-08-31 and the tracked canonical decisions in `docs/product-blueprint.md`.
 - **Current execution boundary:** Backend and React web implementation/testing proceed autonomously. New mobile implementation and physical-device verification are deferred to the user's mobile pass and must remain visible without blocking web progress.
 
@@ -57,7 +57,7 @@ Suggested issue labels appear on each candidate. If the repository uses differen
 
 ### Problem
 
-Orbit currently allows a user to create life areas and habits, see scheduled occurrences, and complete Full or Minimum from Today with mobile offline safety. Those capabilities are technically connected by identifiers, but the planning experience still feels like separate administration screens. There is no guided first-run journey, progressive disclosure of adaptive behavior, recovery workflow, reminder behavior, or meaningful feedback.
+Orbit now guides a new web user through a resumable First Orbit, progressively discloses a smaller adaptive action, connects the active plan in My Rhythm, and supports Today completion with mobile offline safety. The remaining product gap is to turn that foundation into editable targets and reminder coverage, recovery after disruption, Calendar planning, meaningful engagement, review, and adaptation rather than stopping at creation and completion.
 
 The product should not make the user assemble a system from disconnected records. It should guide the user through a repeatable behavioral loop:
 
@@ -161,7 +161,7 @@ CPE-07 Reminder rules and preferences
 
 **Suggested labels:** `feature`, `backend`, `web`, `mobile`, `architecture`, `backlog`
 
-**Delivery note (2026-09-01):** Commit `a198b5e` delivers the First Orbit subset of `RhythmProfile`: aggregate, EF Core migration, timezone/week-start and onboarding state, resumable contracts/application service, optional habit-version contract, and backend tests. React bootstrapping is in progress. Quiet hours and later Today/recovery/review journey summaries remain incremental CPE-01 work; mobile parity is deferred. Do not recreate the delivered backend.
+**Delivery note (2026-09-01):** Commit `a198b5e` delivers the First Orbit subset of `RhythmProfile`: aggregate, EF Core migration, timezone/week-start and onboarding state, resumable contracts/application service, optional habit-version contract, and backend tests. Commits `9efcb56` and `41587a4` complete the corresponding web activation path and one-time kickoff semantics. Quiet hours and later Today/recovery/review journey summaries remain incremental CPE-01 work; mobile parity is deferred. Do not recreate the delivered profile/activation foundation.
 
 ### Outcome
 
@@ -232,7 +232,7 @@ As a returning user, I resume the correct part of my Orbit journey on any client
 
 **Suggested labels:** `feature`, `product`, `web`, `mobile`, `backend`, `ux`, `backlog`
 
-**Delivery note (2026-09-01):** The resumable backend workflow and persistence are delivered by `a198b5e`. The React web journey is in progress. Mobile UI and cross-device resume verification are deferred to the user's mobile pass.
+**Delivery note (2026-09-01):** CPE-02 is delivered for backend/web by `a198b5e`, `9efcb56`, and `41587a4`: resumable persistence, optional smaller action, novice-first protected React flow, safe existing-user state, retry-stable commands, and a one-time kickoff occurrence that leaves recurring cadence unchanged. Mobile UI and cross-device resume/physical-device verification are deferred to the user's mobile pass. Future issues must narrow this candidate to deferred parity or incremental target/reminder decisions rather than recreate First Orbit.
 
 ### Outcome
 
@@ -307,11 +307,11 @@ Suggested defaults such as area names or habit examples are templates only. The 
 
 - Start with one life area and one habit. After the first commitment is coherent, the user may add more without a permanent hard cap.
 - Basic mode requires one default Full action. **Add flexible versions** is off by default; it reveals Minimum configuration. Restart is introduced and configured in recovery context.
+- Activation creates a one-time kickoff occurrence for the chosen start date when needed. The occurrence is explicitly sourced as kickoff evidence and never mutates the recurring weekday mask.
 
 ### Product decisions still to confirm in this issue
 
 - Exact input units and novice-facing copy for the life-area good-enough weekly minimum and habit minimum acceptable frequency.
-- Whether onboarding may create an occurrence for today when the selected cadence includes today, or only use normal occurrence materialization.
 
 ### Non-goals
 
@@ -325,6 +325,8 @@ Suggested defaults such as area names or habit examples are templates only. The 
 ## CPE-03 — Replace disconnected management with a connected My Rhythm plan
 
 **Suggested labels:** `feature`, `product`, `web`, `mobile`, `backend`, `ux`, `backlog`
+
+**Delivery note (2026-09-01):** Commits `311f46d` and `4d99648` deliver the first backend/web increment: an owner/tenant-safe bounded projection with exact totals, grouped active life areas/actions, seven-day cadence preview, contextual add-action entry, My Rhythm primary navigation, safe legacy routes, and empty/error/truncation states. This is a truthful read-only foundation. Remaining CPE-03 issues should cover persisted life-area weekly minimums, habit targets, reminder coverage, contextual edit/return behavior, archive management, preview-before-confirmation, and overload guidance; mobile parity is deferred.
 
 ### Outcome
 
