@@ -18,6 +18,7 @@ function renderPage() {
 describe('HabitsPage', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    window.history.replaceState({}, '', '/')
     vi.mocked(lifeAreaApi.getLifeAreas).mockResolvedValue([{ id: 'health', name: 'Health', displayOrder: 0, importance: 5, isArchived: false, creationTime: '' }])
     vi.mocked(habitApi.getHabits).mockResolvedValue([{
       id: 'walk', lifeAreaId: 'health', name: 'Walk', weekdayMask: 62, preferredTime: '07:30:00', isArchived: false,
@@ -92,5 +93,13 @@ describe('HabitsPage', () => {
     expect(form).not.toBeNull()
     expect(within(form!).queryByText(/restart/i)).not.toBeInTheDocument()
     expect(within(form!).queryByRole('textbox', { name: /restart/i })).not.toBeInTheDocument()
+  })
+
+  it('preselects the life area carried from My Rhythm', async () => {
+    window.history.replaceState({}, '', '/habits?lifeAreaId=health')
+    renderPage()
+
+    await screen.findByRole('option', { name: 'Health' })
+    expect(screen.getByLabelText('Life area')).toHaveValue('health')
   })
 })

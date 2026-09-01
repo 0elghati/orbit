@@ -28,7 +28,8 @@ const initialInput: HabitInput = {
 
 export function HabitsPage() {
   const client = useQueryClient()
-  const [input, setInput] = useState(initialInput)
+  const [initialLifeAreaId] = useState(getRequestedLifeAreaId)
+  const [input, setInput] = useState<HabitInput>(() => ({ ...initialInput, lifeAreaId: initialLifeAreaId }))
   const [hasSmallerOption, setHasSmallerOption] = useState(false)
   const [minimumTitle, setMinimumTitle] = useState('')
   const [minimumTargetMinutes, setMinimumTargetMinutes] = useState(10)
@@ -41,7 +42,7 @@ export function HabitsPage() {
   const createMutation = useMutation({
     mutationFn: createHabit,
     onSuccess: () => {
-      setInput(initialInput)
+      setInput({ ...initialInput, lifeAreaId: initialLifeAreaId })
       setHasSmallerOption(false)
       setMinimumTitle('')
       setMinimumTargetMinutes(10)
@@ -163,6 +164,11 @@ export function HabitsPage() {
       </div>
     </div>
   )
+}
+
+function getRequestedLifeAreaId() {
+  if (typeof window === 'undefined') return ''
+  return new URLSearchParams(window.location.search).get('lifeAreaId') ?? ''
 }
 
 function VersionInput({ label, description, title, minutes, onTitle, onMinutes }: { label: string; description: string; title: string; minutes: number; onTitle: (value: string) => void; onMinutes: (value: number) => void }) {

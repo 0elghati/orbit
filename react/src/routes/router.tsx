@@ -17,6 +17,7 @@ import { IdentityLayout } from '@/components/identity/IdentityLayout'
 import { UsersPage } from '@/pages/identity/UsersPage'
 import { LifeAreasPage } from '@/pages/life-areas/LifeAreasPage'
 import { HabitsPage } from '@/pages/habits/HabitsPage'
+import { MyRhythmPage } from '@/pages/my-rhythm/MyRhythmPage'
 import { authGuard, createPermissionGuard } from '@/lib/routing/guards'
 
 const rootRoute = createRootRoute({
@@ -59,6 +60,13 @@ const habitsRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/habits',
   component: HabitsPage,
+  beforeLoad: authGuard,
+})
+
+const myRhythmRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/my-rhythm',
+  component: MyRhythmPage,
   beforeLoad: authGuard,
 })
 
@@ -140,6 +148,7 @@ const routeTree = rootRoute.addChildren([
   forbiddenRoute,
   lifeAreasRoute,
   habitsRoute,
+  myRhythmRoute,
   accountRoute,
   identityRoute,
 ])
