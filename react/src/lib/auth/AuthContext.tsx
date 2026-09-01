@@ -1,5 +1,7 @@
 import { useEffect, useRef, type ReactNode } from 'react'
+import type { SigninRedirectArgs } from 'oidc-client-ts'
 import { getAuthClient } from './userManager'
+import { withTenantSigninContext } from './tenantContext'
 import { appConfig, fetchAppConfig } from './permissions'
 import { getOAuthConfig } from '@/lib/runtimeConfig'
 
@@ -81,10 +83,12 @@ export function useAuth() {
 
   return {
     ...ctx,
+    login: (args?: SigninRedirectArgs) =>
+      ctx.login(withTenantSigninContext(args)),
     logout: async () => {
       await revokeCurrentTokens()
       await ctx.logout()
     },
-    navigateToLogin: () => void ctx.login(),
+    navigateToLogin: () => void ctx.login(withTenantSigninContext()),
   }
 }

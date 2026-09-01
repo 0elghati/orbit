@@ -68,6 +68,7 @@ function TestConsumer() {
 describe('AuthContext', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    sessionStorage.clear()
     window.history.replaceState({}, '', '/')
     mockHandleSigninCallback.mockResolvedValue(null)
     mockSubscribe.mockReturnValue(() => {})
@@ -240,7 +241,7 @@ describe('AuthContext', () => {
     )
   })
 
-  it('navigateToLogin calls ctx.login()', () => {
+  it('navigateToLogin makes the host tenant context explicit', () => {
     const { getByText } = render(
       <AuthProvider>
         <TestConsumer />
@@ -251,6 +252,8 @@ describe('AuthContext', () => {
       getByText('navigate-login').click()
     })
 
-    expect(mockLogin).toHaveBeenCalled()
+    expect(mockLogin).toHaveBeenCalledWith({
+      extraQueryParams: { __tenant: '' },
+    })
   })
 })

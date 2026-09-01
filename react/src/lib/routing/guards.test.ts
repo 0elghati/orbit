@@ -55,6 +55,7 @@ describe('guards', () => {
       await expect(authGuard(CONTEXT)).rejects.toThrow('Redirecting to login')
       expect(mockSigninRedirect).toHaveBeenCalledWith({
         state: { returnUrl: '/dashboard' },
+        extraQueryParams: { __tenant: '' },
       })
     })
 
@@ -76,6 +77,7 @@ describe('guards', () => {
       await expect(authGuard(CONTEXT)).rejects.toThrow('Redirecting to login')
       expect(mockSigninRedirect).toHaveBeenCalledWith({
         state: { returnUrl: '/dashboard' },
+        extraQueryParams: { __tenant: '' },
       })
     })
   })

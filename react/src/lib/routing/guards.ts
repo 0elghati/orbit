@@ -4,6 +4,7 @@
  */
 import { redirect } from '@tanstack/react-router'
 import { ensureAccessToken, userManager } from '@/lib/auth/userManager'
+import { withTenantSigninContext } from '@/lib/auth/tenantContext'
 import { appConfig, fetchAppConfig, isPolicyGranted } from '@/lib/auth/permissions'
 
 export interface GuardContext {
@@ -18,9 +19,11 @@ export async function authGuard({ location }: GuardContext) {
   const accessToken = await ensureAccessToken()
   const user = await userManager.getUser()
   if (!user || user.expired || !accessToken) {
-    await userManager.signinRedirect({
-      state: { returnUrl: location.href },
-    })
+    await userManager.signinRedirect(
+      withTenantSigninContext({
+        state: { returnUrl: location.href },
+      })
+    )
     throw new Error('Redirecting to login')
   }
 }

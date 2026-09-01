@@ -8,6 +8,11 @@
 import type { InternalAxiosRequestConfig } from 'axios'
 import axios from 'axios'
 import { ensureAccessToken, renewAccessToken, userManager } from '@/lib/auth/userManager'
+import {
+  ABP_TENANT_KEY,
+  getCurrentTenantId,
+  withTenantSigninContext,
+} from '@/lib/auth/tenantContext'
 import { getApiBaseUrl } from '@/lib/runtimeConfig'
 import i18n from '@/lib/i18n/i18n'
 
@@ -19,22 +24,10 @@ declare module 'axios' {
   }
 }
 
-/** ABP sessionStorage key for current tenant (set by tenant switch). */
-const ABP_TENANT_KEY = 'abp_tenant_id'
-
 function isMutatingRequest(method?: string): boolean {
   return ['post', 'put', 'patch', 'delete'].includes(
     method?.toLowerCase() ?? ''
   )
-}
-
-/**
- * Gets the current tenant ID for multi-tenancy.
- * Used when user has switched tenant; otherwise backend resolves from token.
- */
-function getTenantId(): string | null {
-  if (typeof window === 'undefined') return null
-  return sessionStorage.getItem(ABP_TENANT_KEY)
 }
 
 /**
@@ -89,7 +82,7 @@ async function addAuthorizationHeader(
     config.skipAuthRedirect !== true &&
     (userBeforeRenew?.refresh_token || userBeforeRenew?.access_token)
   ) {
-    await userManager.signinRedirect()
+    await userManager.signinRedirect(withTenantSigninContext())
     throw new Error('Unauthorized - redirecting to login')
   }
 }
@@ -115,7 +108,7 @@ async function handleUnauthorizedResponse(
     }
   }
 
-  await userManager.signinRedirect()
+  await userManager.signinRedirect(withTenantSigninContext())
   return Promise.reject(new Error('Unauthorized - redirecting to login'))
 }
 
@@ -124,7 +117,7 @@ api.interceptors.request.use(
     config.baseURL = getApiBaseUrl()
     await addAuthorizationHeader(config)
 
-    const tenantId = getTenantId()
+    const tenantId = getCurrentTenantId()
     if (tenantId && !config.headers.__tenant) {
       config.headers.__tenant = tenantId
     }
